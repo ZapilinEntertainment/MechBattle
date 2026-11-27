@@ -2,6 +2,8 @@ using Scellecs.Morpeh;
 using Unity.Mathematics;
 using Unity.IL2CPP.CompilerServices;
 using VContainer;
+using Scellecs.Morpeh.Native;
+using Unity.Jobs;
 
 namespace ZE.MechBattle.Ecs
 {
@@ -15,10 +17,12 @@ namespace ZE.MechBattle.Ecs
         protected Stash<LocalTargetRotationComponent> _aims;
         protected Stash<WeaponTargetPositionComponent> _targetPositions;
         protected Stash<WeaponTowerComponent> _weaponTowers;
+        protected Stash<PositionComponent> _positions;
+        protected Stash<RotationComponent> _rotations;
         protected readonly TransformAspectHandler _transformAspectHandler;
 
-        private Filter _aimingTowerWeaponsFilter;
-        private Filter _aimingBarrelWeaponsFilter;        
+        protected Filter _aimingTowerWeaponsFilter;
+        protected Filter _aimingBarrelWeaponsFilter;        
 
         [Inject]
         public WeaponAimCalculationSystemBase(TransformAspectHandler transformAspectHandler, SceneFlagsManager sceneFlagsManager) : base(sceneFlagsManager)
@@ -42,12 +46,21 @@ namespace ZE.MechBattle.Ecs
 
             _weaponTowers = World.GetStash<WeaponTowerComponent>();
             _weaponBarrels = World.GetStash<WeaponBarrelComponent>();
+
+            _positions = World.GetStash<PositionComponent>();
+            _rotations = World.GetStash<RotationComponent>();
         }
 
         public override void OnUpdate(float deltaTime)
         {
             if (IsPaused) return;
 
+            AimTowers();
+            AimBarrels();            
+        }
+
+        protected virtual void AimTowers()
+        {
             foreach (var weaponEntity in _aimingTowerWeaponsFilter)
             {
                 var towerEntity = _weaponTowers.Get(weaponEntity).TowerEntity;
@@ -61,7 +74,10 @@ namespace ZE.MechBattle.Ecs
                 var targetRotation = math.normalize(quaternion.LookRotation(normalizedTargetDir, math.up()));
                 _aims.Set(towerEntity, new() { Value = targetRotation });
             }
+        }
 
+        protected virtual void AimBarrels()
+        {
             foreach (var weaponEntity in _aimingBarrelWeaponsFilter)
             {
                 SetBarrelAim(weaponEntity);

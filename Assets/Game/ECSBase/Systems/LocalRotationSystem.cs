@@ -27,12 +27,14 @@ namespace ZE.MechBattle.Ecs {
             _unlimitedRotationsFilter = World.Filter
                 .With<LocalRotationComponent>()
                 .With<LocalTargetRotationComponent>()
+                .With<RotationSpeedComponent>()
                 .Without<LocalRotationLimitComponent>()
                 .Build();
 
             _limitedRotationsFilter = World.Filter
                 .With<LocalRotationComponent>()
                 .With<LocalTargetRotationComponent>()
+                .With<RotationSpeedComponent>()
                 .With<LocalRotationLimitComponent>()
                 .Build();
 
@@ -72,7 +74,7 @@ namespace ZE.MechBattle.Ecs {
                     LocalTargetRotations = _localTargetRotations.AsNative(),
                     RotationSpeeds = _rotationSpeeds.AsNative()
                 };
-                World.JobHandle = job.Schedule(filter.length, 16);
+                World.JobHandle = job.Schedule(filter.length, 16, World.JobHandle);
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("local limited rotation job");
 #endif
