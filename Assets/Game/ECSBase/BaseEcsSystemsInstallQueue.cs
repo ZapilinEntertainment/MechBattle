@@ -20,7 +20,7 @@ namespace ZE.MechBattle.Ecs
             // requires job completion
             installer.AddSystem<LocalRotationSystem>(SystemGroupOrder.TransformUpdates1);
           
-            installer.AddSystem<HierarchyTransformUpdateSyncSystem>(SystemGroupOrder.TransformUpdates2);
+            installer.AddSystemWithJobScheduling<HierarchyTransformUpdateSyncSystem>(SystemGroupOrder.TransformUpdates1);
             installer.AddSystem<ChildPointsUpdateSystem>(SystemGroupOrder.TransformUpdates2);
             installer.AddSystem<TransformsSyncSystem>(SystemGroupOrder.TransformUpdates2);
 
