@@ -20,7 +20,7 @@ namespace ZE.MechBattle.Ecs
             // requires job completion
             installer.AddSystem<LocalRotationSystem>(SystemGroupOrder.TransformUpdates1);
           
-            installer.AddSystem<HierarchyTransformUpdateTagSync>(SystemGroupOrder.TransformUpdates2);
+            installer.AddSystem<HierarchyTransformUpdateSyncSystem>(SystemGroupOrder.TransformUpdates2);
             installer.AddSystem<ChildPointsUpdateSystem>(SystemGroupOrder.TransformUpdates2);
             installer.AddSystem<TransformsSyncSystem>(SystemGroupOrder.TransformUpdates2);
 
@@ -32,7 +32,6 @@ namespace ZE.MechBattle.Ecs
 
             installer.AddSystem<LifetimeTrackingSystem>(SystemGroupOrder.Dispose);
             installer.AddSystem<EntityDisposeSystem>(SystemGroupOrder.Dispose);
-            installer.AddSystem<TagsClearSystem<TransformUpdatedTag>>(SystemGroupOrder.Dispose);
             installer.AddSystem<CompletedRequestsClearSystem>(SystemGroupOrder.Dispose);
         }
     }

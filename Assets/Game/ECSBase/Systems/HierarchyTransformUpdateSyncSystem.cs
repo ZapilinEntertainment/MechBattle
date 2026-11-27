@@ -5,7 +5,8 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
     [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
-    public sealed class HierarchyTransformUpdateTagSync : HierarchyTagSyncSystemBase<TransformUpdatedTag> 
+    public sealed class HierarchyTransformUpdateSyncSystem : HierarchyComponentSyncSystemBase<TransformUpdateComponent>
     {
+        protected override TransformUpdateComponent SyncValue => new() { UpdateRequired = true };
     }
 }

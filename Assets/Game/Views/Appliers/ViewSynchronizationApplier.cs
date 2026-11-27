@@ -10,7 +10,7 @@ namespace ZE.MechBattle
         private readonly World _world;
         private readonly TransformAccessManager _transformAccessManager;        
         private readonly TransformAspectHandler _transformAspectHandler;
-        private readonly Stash<TransformUpdatedTag> _transformUpdatedTags;
+        private readonly Stash<TransformUpdateComponent> _transformUpdateComponents;
         private readonly Stash<FinalViewApplicationRequiredTag> _finalApplicationTags;
 
         [Inject]
@@ -25,7 +25,7 @@ namespace ZE.MechBattle
             _transformAccessManager = accessManager;
             _transformAspectHandler = transformAspectHandler;
 
-            _transformUpdatedTags = _world.GetStash<TransformUpdatedTag>();
+            _transformUpdateComponents = _world.GetStash<TransformUpdateComponent>();
             _finalApplicationTags = _world.GetStash<FinalViewApplicationRequiredTag>();
         }
 
@@ -36,7 +36,7 @@ namespace ZE.MechBattle
             if (applyViewPosition) 
                 _transformAspectHandler.ApplyViewPositionToEntity(entity, transform);
             else
-                _transformUpdatedTags.Set(entity);
+                _transformUpdateComponents.Set(entity, new() { UpdateRequired = true});
 
             if (finalViewApplicationRequired)
                 _finalApplicationTags.Set(entity);

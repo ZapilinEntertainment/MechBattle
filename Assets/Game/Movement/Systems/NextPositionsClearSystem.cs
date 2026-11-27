@@ -12,14 +12,14 @@ namespace ZE.MechBattle.Ecs {
         public World World { get; set;}
         private Filter _filter;
         private Stash<NextPositionComponent> _nextPositionStash;
-        private Stash<TransformUpdatedTag> _transformUpdatedTags;
+        private Stash<TransformUpdateComponent> _transformUpdatedTags;
 
         public void OnAwake() 
         {
             _filter = World.Filter.With<NextPositionComponent>().Build();
 
             _nextPositionStash = World.GetStash<NextPositionComponent>();
-            _transformUpdatedTags = World.GetStash<TransformUpdatedTag>();
+            _transformUpdatedTags = World.GetStash<TransformUpdateComponent>();
         }
 
         public void OnUpdate(float deltaTime) 
@@ -29,7 +29,7 @@ namespace ZE.MechBattle.Ecs {
 
             foreach (var entity in _filter)
             {
-                _transformUpdatedTags.Set(entity);
+                _transformUpdatedTags.Set(entity, new() { UpdateRequired = true});
             }
             _nextPositionStash.RemoveAll();
         }

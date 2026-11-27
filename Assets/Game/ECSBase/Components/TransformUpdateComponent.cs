@@ -6,9 +6,9 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
     [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
-    public struct TransformUpdatedTag : IComponent, IOneFrameComponent 
+    public struct TransformUpdateComponent : IComponent 
     {
-        // todo: replace by frame counter
+        public bool UpdateRequired;
     
     }
 }

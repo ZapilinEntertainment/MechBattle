@@ -35,14 +35,14 @@ namespace ZE.MechBattle.Ecs {
         {
             _filter = World.Filter
                 .With<ParentEntityComponent>()
-                .With<TransformUpdatedTag>()
+                .With<TransformUpdateComponent>()
                 .With<LocalPositionComponent>()
                 .With<LocalRotationComponent>()
                 .Build();
 
             _stampFilter = World.Filter
                 .With<ParentEntityComponent>()
-                .With<TransformUpdatedTag>()
+                .With<TransformUpdateComponent>()
                 .Without<ChildTransformLastSyncStampComponent>()
                 .Build();
 
