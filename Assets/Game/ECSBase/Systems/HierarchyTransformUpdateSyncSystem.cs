@@ -14,10 +14,7 @@ namespace ZE.MechBattle.Ecs {
         private Stash<ParentEntityComponent> _parentStash;
         private Stash<TransformUpdateComponent> _updatesStash;
 
-        public void Dispose()
-        {
-            throw new System.NotImplementedException();
-        }
+        public void Dispose() { }
 
         public void OnAwake()
         {
@@ -44,6 +41,9 @@ namespace ZE.MechBattle.Ecs {
             };
 
             World.JobHandle = job.Schedule(nativeFilter.length, 64, World.JobHandle);
+#if MORPEH_JOB_TRACKING
+            UnityEngine.Debug.Log("SyncTransformUpdateHierarchyJob");
+#endif
         }
     }
 }

@@ -17,9 +17,7 @@ namespace ZE.MechBattle.Ecs
             installer.AddSystem<WeaponTargetSelectSystem>(SystemGroupOrder.Default);
             installer.AddSystem<CompositeTargetClearTagSystem>(SystemGroupOrder.AfterDispose);           
 
-            // requires job completion
-            installer.AddSystem<LocalRotationSystem>(SystemGroupOrder.TransformUpdates1);
-          
+            installer.AddSystemWithJobScheduling<LocalRotationSystem>(SystemGroupOrder.TransformUpdates1);          
             installer.AddSystemWithJobScheduling<HierarchyTransformUpdateSyncSystem>(SystemGroupOrder.TransformUpdates1);
             installer.AddSystem<ChildPointsUpdateSystem>(SystemGroupOrder.TransformUpdates2);
             installer.AddSystem<TransformsSyncSystem>(SystemGroupOrder.TransformUpdates2);

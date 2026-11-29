@@ -94,6 +94,9 @@ namespace ZE.MechBattle.Ecs {
                 DataArray = _transformPoints.AsArray()
             };
             World.JobHandle = syncJob.ScheduleByRef(_transformAccessManager.TransformsArray);
+#if MORPEH_JOB_TRACKING
+            UnityEngine.Debug.Log("transform sync job");
+#endif
         }
 
         public void Dispose()

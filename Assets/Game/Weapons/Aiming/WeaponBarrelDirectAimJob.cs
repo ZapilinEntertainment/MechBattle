@@ -1,3 +1,4 @@
+using Scellecs.Morpeh;
 using Scellecs.Morpeh.Native;
 using Unity.Burst;
 using Unity.Collections;
@@ -16,7 +17,7 @@ namespace ZE.MechBattle
         [ReadOnly] public NativeStash<WeaponBarrelComponent> Barrels;
         [ReadOnly] public NativeStash<PositionComponent> Positions;
         [ReadOnly] public NativeStash<RotationComponent> Rotations;
-        public NativeStash<LocalTargetRotationComponent> Aims;
+        [WriteOnly] public NativeArray<(Entity,quaternion)> Aims;
 
         public void Execute()
         {
@@ -48,8 +49,7 @@ namespace ZE.MechBattle
                     normalizedTargetDir = math.normalizesafe(localTargetPos);
                 }
 
-                var localRotation = math.normalize(quaternion.LookRotation(normalizedTargetDir, math.up()));
-                Aims.Get(weaponEntity).Value = new quaternion(parentPos.x, parentRot.value.x, targetPos.x, 1f);
+                Aims[i] = (barrelEntity, math.normalize(quaternion.LookRotation(normalizedTargetDir, math.up())));
             }
         }
     }

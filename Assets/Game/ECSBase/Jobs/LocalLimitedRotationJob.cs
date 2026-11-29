@@ -15,6 +15,7 @@ namespace ZE.MechBattle
         [ReadOnly] public NativeStash<LocalTargetRotationComponent> LocalTargetRotations;
         [ReadOnly] public NativeStash<RotationSpeedComponent> RotationSpeeds;
         [ReadOnly] public NativeStash<LocalRotationLimitComponent> Limits;
+        public NativeStash<TransformUpdateComponent> UpdateComponents;
 
         public void Execute(int index)
         {
@@ -24,7 +25,10 @@ namespace ZE.MechBattle
             var step = RotationSpeeds.Get(entity).RadianValue * DeltaTime;
             var limits = Limits.Get(entity).DotLimits;
 
-            localRotationComponent.Value = TransformAspectHandler.RotateLimited(localRotationComponent.Value, targetRotation, step, limits);
+            var prevRot = localRotationComponent.Value;
+            localRotationComponent.Value = TransformAspectHandler.RotateLimited(prevRot, targetRotation, step, limits);
+
+            UpdateComponents.Get(entity).UpdateRequired = true;
         }
     
     }
