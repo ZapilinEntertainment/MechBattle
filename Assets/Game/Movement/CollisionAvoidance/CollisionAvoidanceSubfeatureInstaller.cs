@@ -56,9 +56,9 @@ namespace ZE.MechBattle.Movement.CollisionAvoidance
     
         public static void InstallSystems(FeatureSystemsInstallQueue.ISystemsOperator installer)
         {
-            installer.AddSystemWithJobScheduling<MovementVectorsMapUpdateSystem>(SystemGroupOrder.UnitsNextPositionCalculation1);
-            installer.AddSystemWithJobScheduling<MovementDensityMapUpdateSystem>(SystemGroupOrder.UnitsNextPositionCalculation1);
+            installer.AddSystemWithInterface<MovementMapUpdateSystem, IMovementMapUpdateData>(SystemGroupOrder.UnitsNextPositionCalculation1);
             // ---requires job completion---
+            installer.AddSystem<ActualMovementMapApplySystem>(SystemGroupOrder.UnitsNextPositionCalculation2);            
             installer.AddSystem<MovementCollisionAvoidanceSystem>(SystemGroupOrder.UnitsNextPositionCalculation3);
         }
     }

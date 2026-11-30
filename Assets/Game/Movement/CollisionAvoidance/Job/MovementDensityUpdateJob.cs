@@ -14,9 +14,9 @@ namespace ZE.MechBattle
     {
         [ReadOnly]public NativeFilter Filter;
         [ReadOnly] public NativeStash<CellEntityComponent> Cells;
-        [ReadOnly] public NativeStash<CellMovementDataComponent> MovementData;
+        [ReadOnly] public NativeHashMap<Entity, CellMovementData>.ReadOnly ActualMovementMap;
+        [ReadOnly] public NativeParallelHashMap<IntTriangularPos, Entity>.ReadOnly CellsMap;
         public NativeStash<CellMovementDensityComponent> MovementDensity;
-        public NativeParallelHashMap<IntTriangularPos, Entity> CellsMap;
 
         private const float OCCUPIED_CELL_DENSITY = 1f;
         private const float NEIGHBOUR_CELL_DENSITY = 0.5f;
@@ -33,13 +33,12 @@ namespace ZE.MechBattle
             {
                 var cellEntity = Filter[i];
                 var tripos = Cells.Get(cellEntity).Tripos;
-                var movementDataComponent = MovementData.Get(cellEntity, out var haveMovementData);
-                if (!haveMovementData)
+                if (!ActualMovementMap.TryGetValue(cellEntity, out var movementData))
                 {
                     continue;
                 }
 
-                if (movementDataComponent.Value.ProjectionStepIndex == 0)
+                if (movementData.ProjectionStepIndex == 0)
                 {
                     MovementDensity.Get(cellEntity).Value = OCCUPIED_CELL_DENSITY;
 

@@ -9,20 +9,17 @@ using ZE.MechBattle.Navigation;
 namespace ZE.MechBattle
 {
     [BurstCompile]
-    public struct PrepareCellsMapJob : IJob
+    public struct PrepareCellsMapJob : IJobParallelFor
     {
         [ReadOnly] public NativeFilter CellsFilter;
         [ReadOnly] public NativeStash<CellEntityComponent> CellComponents;
-        [WriteOnly] public NativeParallelHashMap<IntTriangularPos, Entity> MapWriter;
+        [WriteOnly] public NativeParallelHashMap<IntTriangularPos, Entity>.ParallelWriter MapWriter;
 
-        public void Execute()
+        public void Execute(int index)
         {
-            for (var i = 0; i < CellsFilter.length; i++)
-            {
-                var cellEntity = CellsFilter[i];
-                var tripos = CellComponents.Get(cellEntity).Tripos;
-                MapWriter[tripos] = cellEntity;
-            }            
+            var cellEntity = CellsFilter[index];
+            var tripos = CellComponents.Get(cellEntity).Tripos;
+            MapWriter.TryAdd(tripos, cellEntity);
         }
     }
 }

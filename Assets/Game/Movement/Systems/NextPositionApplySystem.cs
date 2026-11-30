@@ -61,9 +61,9 @@ namespace ZE.MechBattle.Ecs {
             {
                 CellComponents = _cellComponents.AsNative(),
                 CellsFilter = cellsNativeFilter,
-                MapWriter = _cellsMap
+                MapWriter = _cellsMap.AsParallelWriter()
             };
-            var prepareJobHandle = prepareMapJob.Schedule();
+            var prepareJobHandle = prepareMapJob.Schedule(cellsNativeFilter.length, 64, World.JobHandle);
 
 
             var updatePositionsJob = new NextPositionApplyJob()
