@@ -17,7 +17,6 @@ namespace ZE.MechBattle.Ecs {
         private Stash<CellEntityComponent> _cellEntities;
         private Stash<CellMovementDensityComponent> _movementDensity;
         private Stash<CellMovementDataComponent> _movementData;
-        private JobHandle _activeJobHandle;
         private NativeParallelHashMap<IntTriangularPos, Entity> _map = default;
         private const Allocator ALLOCATOR = Allocator.Persistent;
 
@@ -51,7 +50,7 @@ namespace ZE.MechBattle.Ecs {
                 CellsFilter = cellsNativeFilter,
                 MapWriter = _map
             };
-            var prepareJobHandle = prepareJob.Schedule();
+            var prepareJobHandle = prepareJob.Schedule(World.JobHandle);
 
 
 
@@ -63,9 +62,7 @@ namespace ZE.MechBattle.Ecs {
                 MovementDensity = _movementDensity.AsNative(),
                 Cells = _cellEntities.AsNative()
             };
-            var updateJobHandle = updateJob.Schedule(prepareJobHandle);
-            _activeJobHandle = updateJobHandle;
-            World.JobHandle = _activeJobHandle;
+            World.JobHandle = updateJob.Schedule(prepareJobHandle);
 
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("movement density update job");
@@ -75,7 +72,6 @@ namespace ZE.MechBattle.Ecs {
 
         protected override void InternalDispose()
         {
-            _activeJobHandle.Complete();
             _map.Dispose();
         }
     }

@@ -24,7 +24,6 @@ namespace ZE.MechBattle.Ecs {
         private Stash<CellPassabilityComponent> _cellPassabilities;
 
         private NativeParallelHashMap<IntTriangularPos, AvoidanceMapData> _avoidanceMap = default;
-        private JobHandle _activeJobHandle;
         private readonly float _triangleHeight;
         private const Allocator ALLOCATOR = Allocator.Persistent;
 
@@ -63,7 +62,7 @@ namespace ZE.MechBattle.Ecs {
                 Filter = cellsNativeFilter,
                 Passabilities = _cellPassabilities.AsNative()
             };
-            var prepareJobHandle = prepareJob.Schedule(cellsNativeFilter.length, 16);
+            var prepareJobHandle = prepareJob.Schedule(cellsNativeFilter.length, 16, World.JobHandle);
 
             // 2. apply movement vectors (and correct them if possible)
             var entitiesNativeFilter = _movingEntitiesFilter.AsNative();
@@ -76,18 +75,15 @@ namespace ZE.MechBattle.Ecs {
                 Corrections = _corrections.AsNative(),
                 WaypointTargets = _waypointTargets.AsNative()
             };
-            var correctJobHandle = correctJob.Schedule(entitiesNativeFilter.length, 16, prepareJobHandle);
-            _activeJobHandle = correctJobHandle;
+            World.JobHandle = correctJob.Schedule(entitiesNativeFilter.length, 16, prepareJobHandle);
 
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("correct flow map direction job");
 #endif
-            World.JobHandle = _activeJobHandle;
         } 
 
         public void Dispose()
         {
-            _activeJobHandle.Complete();
             _avoidanceMap.Dispose();
         }
     }

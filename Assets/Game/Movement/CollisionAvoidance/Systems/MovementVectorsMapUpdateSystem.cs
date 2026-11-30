@@ -1,5 +1,8 @@
 using Scellecs.Morpeh;
+using Scellecs.Morpeh.Native;
+using Unity.Collections;
 using Unity.IL2CPP.CompilerServices;
+using Unity.Jobs;
 using Unity.Mathematics;
 using VContainer;
 using ZE.MechBattle.Navigation;
@@ -19,19 +22,25 @@ namespace ZE.MechBattle.Ecs {
         private Stash<TriangularPosComponent> _triangularPosComponents;
         private Stash<CellPassabilityBlockComponent> _cellBlocks;
 
+        private Stash<CellMovementDataComponent> _cellMovementData;
+
         private readonly IMovementCellsMap _movementCells;
         private readonly INavigationMap _map;
+        private readonly IEntitiesNavigationMap _entitiesNavMap;
         private readonly CellResultsListOperator _resultsOperator;
+        private readonly NativeHashMap<IntTriangularPos, Entity> _entitiesMap = new (1024, Allocator.Persistent);
       
 
         [Inject]
         public MovementVectorsMapUpdateSystem(
             SceneFlagsManager flags,
             IMovementCellsMap movementCells,
-            INavigationMap map) : base(flags)
+            INavigationMap map,
+            IEntitiesNavigationMap entitiesNavigationMap) : base(flags)
         {
             _movementCells = movementCells;
             _map = map;
+            _entitiesNavMap = entitiesNavigationMap;
 
             _resultsOperator = new(32);
         }
@@ -55,6 +64,50 @@ namespace ZE.MechBattle.Ecs {
             _nextPositionComponents = World.GetStash<NextPositionComponent>();
             _positionComponents = World.GetStash<PositionComponent>();
             _cellBlocks = World.GetStash<CellPassabilityBlockComponent>();
+
+            _cellMovementData = World.GetStash<CellMovementDataComponent>();
+        }
+
+//        public override void OnUpdate(float deltaTime)
+//        {
+//            if (IsPaused)
+//                return;
+
+//            _movementCells.Clear();
+//            World.Commit(); // otherwise will overlap with job scheduled changes
+
+//            _entitiesMap.Clear();
+//            foreach (var cellKvp in _entitiesNavMap.CellsMap)
+//            {
+//                _entitiesMap.Add(cellKvp.Key, cellKvp.Value);
+//            }
+
+//            var job = new MovementVectorsUpdateJob()
+//            {
+//                BlockedCellsFilter = _blockedCellsFilter.AsNative(),
+//                CellBlocks = _cellBlocks.AsNative(),
+//                CellMovementDatas = _cellMovementData.AsNative(),
+
+//                OccupationCellsFilter = _occupationCellsFilter.AsNative(),
+//                Avoidances = _avoidanceComponents.AsNative(),
+//                NextPositions = _nextPositionComponents.AsNative(),
+//                TriangularPositions = _triangularPosComponents.AsNative(),
+//                WorldPositions = _positionComponents.AsNative(),
+//                EntitiesMap = _entitiesMap.AsReadOnly(),
+
+//                MovementProjectionsFilter = _movementProjectionsFilter.AsNative()
+//            };
+//            World.JobHandle = job.Schedule(World.JobHandle);
+
+//#if MORPEH_JOB_TRACKING
+//            UnityEngine.Debug.Log("MovementVectorsUpdateJob");
+//#endif
+//        }
+
+        protected override void InternalDispose()
+        {
+            base.InternalDispose();
+            _entitiesMap.Dispose();
         }
 
         public override void OnUpdate(float deltaTime)
@@ -76,7 +129,7 @@ namespace ZE.MechBattle.Ecs {
             {
                 var avoidanceComponent = _avoidanceComponents.Get(entity);
                 var currentTripos = _triangularPosComponents.Get(entity).Value;
-                var worldPos = _positionComponents.Get(entity).Value;                             
+                var worldPos = _positionComponents.Get(entity).Value;
 
                 var nextPosComponent = _nextPositionComponents.Get(entity, out var haveNextPos);
                 float2 moveDir;
@@ -89,7 +142,7 @@ namespace ZE.MechBattle.Ecs {
                 {
                     moveDir = float2.zero;
                 }
-               
+
                 if (avoidanceComponent.RadiusInUnits == 0f)
                 {
                     var currentCellData = new CellMovementData(
@@ -117,7 +170,7 @@ namespace ZE.MechBattle.Ecs {
                     }
                     _resultsOperator.Clear();
                 }
-               
+
             }
 
             // move cells
