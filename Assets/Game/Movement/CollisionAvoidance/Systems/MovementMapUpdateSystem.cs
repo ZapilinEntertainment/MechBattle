@@ -214,7 +214,7 @@ namespace ZE.MechBattle.Ecs {
             _movementData.RemoveAll();
             foreach (var kvp in _movementMap)
             {
-                _movementData.Set(kvp.Key, new(kvp.Value));
+                _movementData.Add(kvp.Key, new(kvp.Value));
             }
         }
 
