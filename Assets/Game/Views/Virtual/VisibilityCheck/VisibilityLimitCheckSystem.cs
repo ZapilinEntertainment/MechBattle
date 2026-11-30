@@ -1,8 +1,8 @@
 using Scellecs.Morpeh;
+using Scellecs.Morpeh.Native;
 using Unity.IL2CPP.CompilerServices;
-using Unity.Mathematics;
+using Unity.Jobs;
 using VContainer;
-using ZE.MechBattle.Views;
 
 namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
@@ -14,15 +14,13 @@ namespace ZE.MechBattle.Ecs {
         private Filter _filter;
         private Stash<VirtualViewComponent> _virtualViews;
         private Stash<ViewVisibilityStateComponent> _visibilities;
+        private Stash<PositionComponent> _positions;
         private readonly CameraController _cameraController;
-        private readonly TransformAspectHandler _transformAspectHandler;
-        private const VisibilityStateFlag VISIBILITY_LIMIT_REACHED_MASK = ~VisibilityStateFlag.InVisibilityLimit;
 
         [Inject]
-        public VisibilityLimitCheckSystem(CameraController cameraController, TransformAspectHandler transformAspectHandler)
+        public VisibilityLimitCheckSystem(CameraController cameraController)
         {
             _cameraController = cameraController;
-            _transformAspectHandler = transformAspectHandler;
         }
 
         public void OnAwake() 
@@ -35,39 +33,27 @@ namespace ZE.MechBattle.Ecs {
 
             _virtualViews = World.GetStash<VirtualViewComponent>();
             _visibilities = World.GetStash<ViewVisibilityStateComponent>();
+            _positions = World.GetStash<PositionComponent>();
         }
 
         public void OnUpdate(float deltaTime) 
         {
+            if (_filter.IsEmpty())
+                return;
+
             var cameraPosition = _cameraController.Camera.transform.position;
-            foreach (var entity in _filter)
+            var nativeFilter = _filter.AsNative();
+            var job = new VisibilityLimitCheckJob()
             {
-                var virtualViewComponent = _virtualViews.Get(entity);
-                var limit = virtualViewComponent.VisibilityLimit;
-                ref var visibilityComponent = ref _visibilities.Get(entity);
-
-                if (limit == 0f)
-                {
-                    visibilityComponent.Value |= VisibilityStateFlag.InVisibilityLimit;
-                    continue;
-                }
-                   
-
-                var size = VisualSizeCalculator.Calculate(virtualViewComponent.Scale);
-
-                var position = _transformAspectHandler.GetPosition(entity);
-                var distance = math.distance(position, cameraPosition);
-                var viewCf = size / distance;
-                if (viewCf > virtualViewComponent.VisibilityLimit)
-                    visibilityComponent.Value |= VisibilityStateFlag.InVisibilityLimit;
-                else
-                    visibilityComponent.Value &= VISIBILITY_LIMIT_REACHED_MASK;
-            }
+                CameraPosition = cameraPosition,
+                Filter = nativeFilter,
+                Positions = _positions.AsNative(),
+                VirtualViews = _virtualViews.AsNative(),
+                Visibilities = _visibilities.AsNative()
+            };
+            World.JobHandle = job.Schedule(nativeFilter.length, 64, World.JobHandle);
         }
 
-        public void Dispose()
-        {
-
-        }
+        public void Dispose() { }
     }
 }

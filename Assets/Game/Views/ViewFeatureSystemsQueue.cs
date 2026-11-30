@@ -12,9 +12,9 @@ namespace ZE.MechBattle.Views
 
             installer.AddSystem<ViewPartsDisconnectionSystem>(SystemGroupOrder.DisposedObjectsOperations);
             installer.AddSystem<ViewsDisposeSystem>(SystemGroupOrder.DisposedObjectsOperations);
-
-            installer.AddSystem<VisibilityLimitCheckSystem>(SystemGroupOrder.Default);
+            
             installer.AddSystemWithJobScheduling<ViewVisibilityHexSectorCheckSystem>(SystemGroupOrder.Default);
+            installer.AddSystemWithJobScheduling<VisibilityLimitCheckSystem>(SystemGroupOrder.Default);
             installer.AddSystem<VirtualViewsRenderSystem>(SystemGroupOrder.Default+1);
 
             installer.AddSystem<FinalViewApplicationSystem>(SystemGroupOrder.AfterDispose);

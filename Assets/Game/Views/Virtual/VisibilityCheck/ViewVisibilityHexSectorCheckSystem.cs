@@ -101,7 +101,7 @@ namespace ZE.MechBattle.Ecs {
                     TriangleHeight = triangleHeight,
                     VisibilityStates = _visibilityStates.AsNative()
                 };
-                World.JobHandle = job.Schedule();
+                World.JobHandle = job.Schedule(World.JobHandle);
             }
         }
 
