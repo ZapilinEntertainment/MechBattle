@@ -160,6 +160,8 @@ namespace ZE.MechBattle.MechBuilding
             // write to weapons manager as single weapon
             _weaponsManager.AddWeapon(mechEntity, headEntity, weaponKey);
 
+            UnityEngine.Debug.Log($"head entity:{headEntity.Id}, laser eye: {weaponEntity.Id}");
+
             _energySourceComponents.Set(headEntity, new(_energyModuleBuilder.ReactorEntity));
         }
 

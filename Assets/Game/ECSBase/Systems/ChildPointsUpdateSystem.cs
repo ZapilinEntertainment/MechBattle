@@ -15,105 +15,79 @@ namespace ZE.MechBattle.Ecs {
     {
         public World World { get; set;}
         private Filter _filter;
-        private Filter _stampFilter;
-        private Stash<ParentEntityComponent> _parents;
-        private Stash<ChildTransformLastSyncStampComponent> _stampComponents;
 
+        private Stash<ParentEntityComponent> _parents;
         private Stash<TriangularPosComponent> _triangularPositions;
         private Stash<HexCoordComponent> _hexCoords;
         private Stash<LocalPositionComponent> _localPositions;
         private Stash<LocalRotationComponent> _localRotations;
         private Stash<PositionComponent> _positions;
         private Stash<RotationComponent> _rotations;
-
-        private int _iterationNumber = 1;
-
-        private NativeParallelHashSet<Entity> _handledEntities = new();
-        private JobHandle _activeJobHandle;
+        private Stash<TransformDepthComponent> _depths;
 
         public void OnAwake() 
         {
-            _filter = World.Filter
-                .With<ParentEntityComponent>()
-                .With<TransformUpdateComponent>()
-                .With<LocalPositionComponent>()
-                .With<LocalRotationComponent>()
-                .Build();
-
-            _stampFilter = World.Filter
-                .With<ParentEntityComponent>()
-                .With<TransformUpdateComponent>()
-                .Without<ChildTransformLastSyncStampComponent>()
-                .Build();
-
             _parents = World.GetStash<ParentEntityComponent>();
-            _stampComponents = World.GetStash<ChildTransformLastSyncStampComponent>();
-
             _triangularPositions = World.GetStash<TriangularPosComponent>();
             _hexCoords = World.GetStash<HexCoordComponent>();
             _localPositions = World.GetStash<LocalPositionComponent>();
             _localRotations = World.GetStash<LocalRotationComponent>();
             _positions = World.GetStash<PositionComponent>();
             _rotations = World.GetStash<RotationComponent>();
+
+            _depths = World.GetStash<TransformDepthComponent>();
+
+            _filter = World.Filter
+                .With<TransformDepthComponent>()
+                .With<ParentEntityComponent>()
+                .Without<EntityDisposeTag>()
+                .Build();
         }
 
         public void OnUpdate(float deltaTime) 
         {
-            if (_filter.IsEmpty())
-                return;
-            //UnityEngine.Debug.Log($"iteration {_iterationNumber}");
-
-            if(_stampFilter.IsNotEmpty())
-            {
-                foreach (var entity in _stampFilter)
-                {
-                    _stampComponents.Add(entity);
-                }
-                World.Commit();
-            }
-            
-
             var nativeFilter = _filter.AsNative();
-            var capacity = _handledEntities.IsCreated ? _handledEntities.Capacity : 0;
-
-            if (capacity < nativeFilter.length)
+            var jobPreset = new ChildPointEntityParallelUpdateJob()
             {
-                _handledEntities.Dispose();
-                _handledEntities = new(math.ceilpow2(nativeFilter.length), Allocator.Persistent);
-            }
-            else
-            {
-                _handledEntities.Clear();
-            }
-
-            var job = new ChildPointEntityUpdateJob()
-            {
-                Filter = nativeFilter,
-                StampStash = _stampComponents.AsNative(),
-                HandledEntities = _handledEntities,
-                ParentStash = _parents.AsNative(),
+                LevelFilter = nativeFilter,
                 HexCoords = _hexCoords.AsNative(),
-                TriangularPositions = _triangularPositions.AsNative(),
                 LocalPositions = _localPositions.AsNative(),
                 LocalRotations = _localRotations.AsNative(),
+                ParentStash = _parents.AsNative(),
                 Positions = _positions.AsNative(),
                 Rotations = _rotations.AsNative(),
-                IterationNumber = _iterationNumber
+                TriangularPositions = _triangularPositions.AsNative(),
+                TransformDepth = _depths.AsNative(),
+
+                HandlingDepth = 0
             };
-            _activeJobHandle = job.Schedule();
-            World.JobHandle = _activeJobHandle;
+
+            // IMPORTANT: DO NOT USE Schedule.ByRef - preset will be reused
+            var prevJobHandle = jobPreset.Schedule(nativeFilter.length, 64, World.JobHandle);
+
+            // calculate while depth 0 is already executing
+            var maxDepth = 0;
+            for (var i = 0; i < nativeFilter.length; i++)
+            {
+                maxDepth = math.max(maxDepth, _depths.Get(nativeFilter[i]).Value);
+            }
+            if (maxDepth > 0)
+            {
+                for (var i = 1; i < maxDepth+1; i++)
+                {
+                    jobPreset.HandlingDepth = i;
+                    prevJobHandle = jobPreset.Schedule(nativeFilter.length, 64, prevJobHandle);
+                }
+            }
+
 
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("Child point entity update job");
 #endif
-
-            _iterationNumber++;
         }
 
         public void Dispose() 
         {
-            _activeJobHandle.Complete();
-            _handledEntities.Dispose();
         }
     }
 }

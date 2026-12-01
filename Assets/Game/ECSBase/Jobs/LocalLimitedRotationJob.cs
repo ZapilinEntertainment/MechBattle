@@ -3,6 +3,7 @@ using Unity.Jobs;
 using Unity.Collections;
 using ZE.MechBattle.Ecs;
 using Unity.Burst;
+using Unity.Mathematics;
 namespace ZE.MechBattle
 {
     [BurstCompile]

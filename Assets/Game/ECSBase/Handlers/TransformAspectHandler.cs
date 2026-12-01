@@ -111,6 +111,7 @@ namespace ZE.MechBattle.Ecs
         private void i_SetRotation(Entity entity, quaternion rotation) =>
             _rotations.Set(entity, new() { Value = rotation });
 
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void i_SetLocalRotation(Entity entity, quaternion rotation) =>
        _localRotation.Set(entity, new() { Value = rotation });

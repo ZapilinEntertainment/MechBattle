@@ -1,5 +1,4 @@
 using Scellecs.Morpeh;
-using Scellecs.Morpeh.Native;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.IL2CPP.CompilerServices;
