@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Unity.Collections;
 using Unity.IL2CPP.CompilerServices;
 using Unity.Jobs;
+using Unity.Mathematics;
 using VContainer;
 using ZE.MechBattle.Navigation;
 using ZE.Utils;
@@ -24,6 +25,7 @@ namespace ZE.MechBattle.Ecs {
         private Filter _occupationCellsFilter;
         private Filter _blockedCellsFilter;
         private Filter _cellsFilter;
+        private Filter _collisionAvoidanceFilter;
 
         private Stash<MovementCollisionAvoidanceComponent> _avoidanceComponents;
         private Stash<PositionComponent> _positionComponents;
@@ -36,14 +38,21 @@ namespace ZE.MechBattle.Ecs {
 
         private Stash<CellMovementDataComponent> _movementData;
 
-        private NativeParallelHashMap<IntTriangularPos, Entity> _cellsMap = new (1024, Allocator.Persistent);
-        private NativeHashMap<Entity, CellMovementData> _movementMap = new(1024, Allocator.Persistent);
+        private Stash<WaypointMoveTargetComponent> _waypointTargets;
+
+        private NativeArray<CollisionAvoidanceCalculationJob.ResultStruct> _collisionAvoidancesResults;
+        private NativeHashMap<IntTriangularPos, CellMovementData> _movementMap = new(1024, Allocator.Persistent);
+        private NativeHashMap<IntTriangularPos, float> _movementDensityMap = new(1024, Allocator.Persistent);
+        private NativeParallelHashMap<IntTriangularPos, Entity> _cellsMap = new(1024, Allocator.Persistent);
+        private NativeList<PrepareApplicationCellsJob<CellMovementData>.Result> _movementDataApplyResults;
+        private NativeList<PrepareApplicationCellsJob<float>.Result> _densityDataApplyResults;
+
+        private readonly IEntitiesNavigationMap _navigationMap;
 
         private struct FrameNativeCollections
         {
             public NativeFilter CellsFilter;
-
-            public NativeParallelHashMap<IntTriangularPos, Entity>.ReadOnly CellsReader;
+            public NativeHashMap<IntTriangularPos, CellMovementData>.ReadOnly MapReader;
 
             public NativeStash<MovementCollisionAvoidanceComponent> Avoidances;
             public NativeStash<TriangularPosComponent> TriangularPositions;
@@ -54,9 +63,11 @@ namespace ZE.MechBattle.Ecs {
       
 
         [Inject]
-        public MovementMapUpdateSystem(SceneFlagsManager flags) : base(flags)
+        public MovementMapUpdateSystem(SceneFlagsManager flags, IEntitiesNavigationMap navigationMap) : base(flags)
         {
+            _navigationMap = navigationMap;
         }
+
 
         public override void OnAwake()
         {
@@ -74,6 +85,12 @@ namespace ZE.MechBattle.Ecs {
 
             _cellsFilter = World.Filter.With<CellEntityComponent>().Build();
 
+            _collisionAvoidanceFilter = World.Filter
+                .With<NextPositionComponent>()
+                .With<WaypointMoveTargetComponent>()
+                .With<MovementCollisionAvoidanceComponent>()
+                .Build();
+
             _avoidanceComponents = World.GetStash<MovementCollisionAvoidanceComponent>();
             _triangularPosComponents = World.GetStash<TriangularPosComponent>();
             _nextPositionComponents = World.GetStash<NextPositionComponent>();
@@ -84,6 +101,8 @@ namespace ZE.MechBattle.Ecs {
             _movementDensity = World.GetStash<CellMovementDensityComponent>();
 
             _movementData = World.GetStash<CellMovementDataComponent>();
+
+            _waypointTargets = World.GetStash<WaypointMoveTargetComponent>();
         }
 
         public override void OnUpdate(float deltaTime)
@@ -95,13 +114,20 @@ namespace ZE.MechBattle.Ecs {
             // however cells map is preparing in parallel mode, so it is parallelHashMap
 
             var frameCollections = PrepareNativeCollections();
-            var prepareJobHandle = PrepareCellsMap(World.JobHandle, frameCollections);
-            var blockJobHandle = ApplyBlockedCells(prepareJobHandle, frameCollections);
-            var occupyJobHandle = OccupyMovementCells(blockJobHandle, frameCollections);
-            var calculateProjectionsHandle = CalculateMovementProjections(occupyJobHandle, frameCollections);
-            var calculateDensityHandle = CalculateMovementDensity(calculateProjectionsHandle, frameCollections);
+            var blockJobHandle = ApplyBlockedCells(World.JobHandle, frameCollections);
+            var occupyJobHandle = DrawMovementCells(blockJobHandle, frameCollections); // projections index = 0 (real cell where entity stands)
+            var calculateProjectionsHandle = DrawMovementProjections(occupyJobHandle, frameCollections); // projections index = 1 (cell where entity is going to move)
+            var collisionAvoidanceHandle = CalculateCollisionAvoidance(calculateProjectionsHandle, frameCollections); // prepare data for initial avoidance logic
+            var calculateDensityHandle = CalculateMovementDensity(collisionAvoidanceHandle, frameCollections); // calculate map for flow avoidance logic
 
-            World.JobHandle = calculateDensityHandle;
+            var cellMapHandle = PrepareCellsMapData(World.JobHandle, frameCollections);
+            var calculationHandle = JobHandle.CombineDependencies(calculateDensityHandle, cellMapHandle);
+
+            // prepare applications data (make adding new components faster: 4.6 ms -> 2.49 ms on application)
+            var movementApplyJobHandle = PrepareMovementMapApplicationData(calculationHandle);
+            var densityApplyJobHandle = PrepareDensityMapApplicationData(calculationHandle);
+
+            World.JobHandle = JobHandle.CombineDependencies(movementApplyJobHandle, densityApplyJobHandle);
 
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("Movement Map Update Jobs");
@@ -111,20 +137,33 @@ namespace ZE.MechBattle.Ecs {
         protected override void InternalDispose()
         {
             base.InternalDispose();
-            _cellsMap.Dispose();
+
             _movementMap.Dispose();
+            _collisionAvoidancesResults.Dispose();
+            _movementDensityMap.Dispose();
+            _cellsMap.Dispose();
+
+            _densityDataApplyResults.Dispose();
+            _movementDataApplyResults.Dispose();
         }
 
         private FrameNativeCollections PrepareNativeCollections()
         {
             var cellsFilter = _cellsFilter.AsNative();
-            _cellsMap = ExtendNativeCollectionCommand.Execute(_cellsMap, cellsFilter.length, Allocator.Persistent);
+
+            // note: there is actually a chance of overflow, if map is completely full (because jobs will count occupied cells without map border check)
             _movementMap = ExtendNativeCollectionCommand.Execute(_movementMap, cellsFilter.length, Allocator.Persistent);
+            _movementDensityMap = ExtendNativeCollectionCommand.Execute(_movementDensityMap, math.ceilpow2((int)(_movementMap.Capacity * 1.2f)), Allocator.Persistent);
+            _collisionAvoidancesResults = ExtendNativeCollectionCommand.ExecuteIfNeeded(_collisionAvoidancesResults, _movementMap.Capacity, Allocator.Persistent);
+            _cellsMap = ExtendNativeCollectionCommand.Execute(_cellsMap, cellsFilter.length, Allocator.Persistent);
+
+            _movementDataApplyResults = ExtendNativeCollectionCommand.ExecuteIfNeeded(_movementDataApplyResults, _movementMap.Capacity, Allocator.Persistent);
+            _densityDataApplyResults = ExtendNativeCollectionCommand.ExecuteIfNeeded(_densityDataApplyResults, _movementDensityMap.Capacity, Allocator.Persistent);
 
             return new()
             {
                 CellsFilter = cellsFilter,
-                CellsReader = _cellsMap.AsReadOnly(),
+                MapReader = _movementMap.AsReadOnly(),
 
                 Avoidances = _avoidanceComponents.AsNative(),
                 NextPositions = _nextPositionComponents.AsNative(),
@@ -132,18 +171,6 @@ namespace ZE.MechBattle.Ecs {
                 WorldPositions = _positionComponents.AsNative(),
                 CellEntities = _cellEntities.AsNative()
             };
-        }
-
-        private JobHandle PrepareCellsMap(JobHandle prevJobHandle, FrameNativeCollections collections)
-        {
-            var filter = collections.CellsFilter;
-            var prepareJob = new PrepareCellsMapJob()
-            {
-                CellComponents = collections.CellEntities,
-                CellsFilter = filter,
-                MapWriter = _cellsMap.AsParallelWriter()
-            };
-            return prepareJob.Schedule(filter.length, 64, prevJobHandle);
         }
 
         private JobHandle ApplyBlockedCells(JobHandle prevJobHandle, FrameNativeCollections collections)
@@ -155,37 +182,34 @@ namespace ZE.MechBattle.Ecs {
                 ActualMovementMap = _movementMap,
                 BlockedCellsFilter = filter,
                 CellBlocks = _cellBlocks.AsNative(),
+                CellComponents = collections.CellEntities
             };
             return job.Schedule(prevJobHandle);
         }
 
-        private JobHandle OccupyMovementCells(JobHandle prevJobHandle, FrameNativeCollections collections)
+        private JobHandle DrawMovementCells(JobHandle prevJobHandle, FrameNativeCollections collections)
         {
             var filter = _occupationCellsFilter.AsNative();
-            var job = new CalculateOccupationCellsJob()
+            var job = new DrawMovementOccupationsJob()
             {
-                OccupationCellsFilter = filter,
-
-                ActualMovementMap = _movementMap,               
-                CellsMap = collections.CellsReader,             
-
+                OccupationCellsFilter = filter,           
+                MovementMap = _movementMap,
+                TriangleHeight = _navigationMap.TriangleHeight,
                 Avoidances = collections.Avoidances,
                 NextPositions = collections.NextPositions,
                 TriangularPositions = collections.TriangularPositions,
-                WorldPositions = collections.WorldPositions
+                WorldPositions = collections.WorldPositions                
             };
             return job.Schedule(prevJobHandle);
         }
 
-        private JobHandle CalculateMovementProjections(JobHandle prevJobHandle, FrameNativeCollections collections)
+        private JobHandle DrawMovementProjections(JobHandle prevJobHandle, FrameNativeCollections collections)
         {
             var filter = _movementProjectionsFilter.AsNative();
-            var job = new MovementProjectionsWriteJob()
+            var job = new DrawMovementProjectionsJob()
             {
                 MovementProjectionsFilter = filter,
-
-                ActualMovementMap = _movementMap,
-                CellsMap = collections.CellsReader,
+                ActualMovementMap = _movementMap,                
 
                 Avoidances = collections.Avoidances,
                 NextPositions = collections.NextPositions,
@@ -196,118 +220,98 @@ namespace ZE.MechBattle.Ecs {
         }
 
         private JobHandle CalculateMovementDensity(JobHandle prevJobHandle, FrameNativeCollections collections)
-        {
+        {            
             var updateJob = new MovementDensityUpdateJob()
             {
                 Filter = collections.CellsFilter,
-                CellsMap = collections.CellsReader,
-                ActualMovementMap = _movementMap.AsReadOnly(),
-                MovementDensity = _movementDensity.AsNative(),
-                Cells = collections.CellEntities
+                ActualMovementMap = collections.MapReader,
+                Cells = collections.CellEntities,
+                MovementDensityMap = _movementDensityMap
             };
             return updateJob.Schedule(prevJobHandle);
+        }
+
+        private JobHandle CalculateCollisionAvoidance(JobHandle prevJobHandle, FrameNativeCollections collections)
+        {
+            var filter = _collisionAvoidanceFilter.AsNative();            
+
+            var avoidanceJob = new CollisionAvoidanceCalculationJob()
+            {
+                NativeFilter = filter,
+                Avoidances = collections.Avoidances,
+                TriangularPositions = collections.TriangularPositions,
+                NextPositions = collections.NextPositions,
+                Positions = collections.WorldPositions,
+                Waypoints = _waypointTargets.AsNative(),
+                InvertedTriangleHeight = _navigationMap.InvertedTriangleHeight,
+
+                MovementMap = _movementMap,
+                Results = _collisionAvoidancesResults                
+            };
+            return avoidanceJob.Schedule(prevJobHandle);
+        }
+
+        private JobHandle PrepareCellsMapData(JobHandle prevJobHandle, FrameNativeCollections collections)
+        {
+            var job = new PrepareCellsMapJob()
+            {
+                CellComponents = collections.CellEntities,
+                CellsFilter = collections.CellsFilter,
+                MapWriter = _cellsMap.AsParallelWriter()
+            };
+            return job.Schedule(collections.CellsFilter.length, 64, World.JobHandle);
+        }
+
+        private JobHandle PrepareMovementMapApplicationData(JobHandle prevJobHandle)
+        {
+            var prepareMovementApplyDataJob = new PrepareApplicationCellsJob<CellMovementData>()
+            {
+                CellsMap = _cellsMap,
+                Data = _movementMap,
+                Results = _movementDataApplyResults
+            };
+            return prepareMovementApplyDataJob.Schedule(prevJobHandle);
+        }
+
+        private JobHandle PrepareDensityMapApplicationData(JobHandle prevJobHandle)
+        {
+            var prepareDensityApplyDataJob = new PrepareApplicationCellsJob<float>()
+            {
+                CellsMap = _cellsMap,
+                Data = _movementDensityMap,
+                Results = _densityDataApplyResults
+            };
+            return prepareDensityApplyDataJob.Schedule(prevJobHandle);
         }
 
         // will be done after job executions (called from later system, but realized here for not sharing native data)
         public void ApplyActualMovementData()
         {
             _movementData.RemoveAll();
-            foreach (var kvp in _movementMap)
+            foreach (var result in _movementDataApplyResults)
             {
-                _movementData.Add(kvp.Key, new(kvp.Value));
+                if (result.IsValid)
+                    _movementData.Add(result.CellEntity, new(result.Value));
+            }
+
+            _movementDensity.RemoveAll();
+            foreach (var result in _densityDataApplyResults)
+            {
+                if (result.IsValid)
+                    _movementDensity.Add(result.CellEntity, new(result.Value));
+            }
+
+            // плоский массив результатов
+            foreach (var result in _collisionAvoidancesResults)
+            {
+                if (!result.IsValid || World.IsDisposed(result.Entity))
+                    continue;
+
+                if (result.RemoveWaypoint)
+                    _waypointTargets.Remove(result.Entity);
+
+                _nextPositionComponents.Set(result.Entity, result.NextPositionComponent);
             }
         }
-
-        //public override void OnUpdate(float deltaTime)
-        //{
-        //    if (IsPaused)
-        //        return;
-
-        //    _movementCells.Clear();
-
-        //    // blocked cells:
-        //    foreach (var cellEntity in _blockedCellsFilter)
-        //    {
-        //        var blockComponent = _cellBlocks.Get(cellEntity);
-        //        _movementCells.ApplyCellBlock(cellEntity, blockComponent.PrimaryOccupationEntity);
-        //    }
-
-        //    // current occupation cells
-        //    foreach (var entity in _occupationCellsFilter)
-        //    {
-        //        var avoidanceComponent = _avoidanceComponents.Get(entity);
-        //        var currentTripos = _triangularPosComponents.Get(entity).Value;
-        //        var worldPos = _positionComponents.Get(entity).Value;
-
-        //        var nextPosComponent = _nextPositionComponents.Get(entity, out var haveNextPos);
-        //        float2 moveDir;
-        //        if (haveNextPos)
-        //        {
-        //            var nextPos = nextPosComponent.WorldPosXZ;
-        //            moveDir = nextPos - worldPos.xz;
-        //        }
-        //        else
-        //        {
-        //            moveDir = float2.zero;
-        //        }
-
-        //        if (avoidanceComponent.RadiusInUnits == 0f)
-        //        {
-        //            var currentCellData = new CellMovementData(
-        //           entity,
-        //           avoidanceComponent.Priority,
-        //           moveDir,
-        //           projectionIndex: 0,
-        //           occupationLevelFlags: avoidanceComponent.OccupationFlags);
-
-        //            _movementCells.TryWriteCell(currentTripos, currentCellData);
-        //        }
-        //        else
-        //        {
-        //            AffectedTrianglesCalculator.CalculateRoundAffectedTrianglesManaged(_resultsOperator, worldPos, avoidanceComponent.RadiusInUnits, _map.TriangleHeight);
-
-        //            foreach (var tripos in _resultsOperator.List)
-        //            {
-        //                var cellData = new CellMovementData(
-        //                   entity,
-        //                   avoidanceComponent.Priority,
-        //                   moveDir,
-        //                   projectionIndex: TriangularMath.CalculateDistance(tripos, currentTripos),
-        //                   occupationLevelFlags: avoidanceComponent.OccupationFlags);
-        //                _movementCells.TryWriteCell(tripos, cellData);
-        //            }
-        //            _resultsOperator.Clear();
-        //        }
-
-        //    }
-
-        //    // move cells
-
-        //    foreach (var entity in _movementProjectionsFilter)
-        //    {
-        //        var avoidanceComponent = _avoidanceComponents.Get(entity);
-        //        var currentTripos = _triangularPosComponents.Get(entity).Value;
-        //        var pos = _positionComponents.Get(entity).Value.xz;
-
-        //        var nextPosComponent = _nextPositionComponents.Get(entity);
-        //        var nextPos = nextPosComponent.WorldPosXZ;
-        //        var moveDir = nextPos - pos;
-
-        //        var nextTripos = nextPosComponent.Tripos;
-        //        if (nextTripos != currentTripos)
-        //        {
-        //            // NOTE: count only on 1 neighbour triangle cell, will not work for very fast objects
-        //            var nextCellData = new CellMovementData(
-        //                entity,
-        //                avoidanceComponent.Priority,
-        //                moveDir,
-        //                projectionIndex: 1,
-        //                occupationLevelFlags: avoidanceComponent.OccupationFlags);
-
-        //            _movementCells.TryWriteCell(nextTripos, nextCellData);
-        //        }
-        //    }
-        //    //UnityEngine.Debug.Log($"-------");
-        //}
     }
 }

@@ -9,15 +9,14 @@ using ZE.MechBattle.Navigation;
 namespace ZE.MechBattle
 {
     [BurstCompile]
-    public struct MovementProjectionsWriteJob : IJob
+    public struct DrawMovementProjectionsJob : IJob
     {
         [ReadOnly] public NativeFilter MovementProjectionsFilter;
         [ReadOnly] public NativeStash<MovementCollisionAvoidanceComponent> Avoidances;
         [ReadOnly] public NativeStash<TriangularPosComponent> TriangularPositions;
         [ReadOnly] public NativeStash<PositionComponent> WorldPositions;
         [ReadOnly] public NativeStash<NextPositionComponent> NextPositions;
-        [ReadOnly] public NativeParallelHashMap<IntTriangularPos, Entity>.ReadOnly CellsMap;
-        public NativeHashMap<Entity, CellMovementData> ActualMovementMap;
+        public NativeHashMap<IntTriangularPos, CellMovementData> ActualMovementMap;
 
         public void Execute()
         {
@@ -45,8 +44,7 @@ namespace ZE.MechBattle
 
                     CellMovementDataMapLogic.TryWriteCell(
                         nextTripos,
-                        nextCellData,
-                        CellsMap,
+                        nextCellData,                        
                         ActualMovementMap);
                 }
             }

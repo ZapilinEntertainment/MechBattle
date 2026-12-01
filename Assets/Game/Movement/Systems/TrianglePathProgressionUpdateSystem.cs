@@ -27,13 +27,13 @@ namespace ZE.MechBattle.Ecs
         {
             _regularPathsFilter = World.Filter
                 .With<RegularTrianglePathProgressionComponent>()
-                .Without<WaypointMoveTarget>()
+                .Without<WaypointMoveTargetComponent>()
                 .Build();
 
             _flowPathsFilter = World.Filter
                 .With<FlowTrianglePathComponent>()
                 .With<TrianglePathReadyTag>()
-                .Without<WaypointMoveTarget>()
+                .Without<WaypointMoveTargetComponent>()
                 .Build();
 
             _regularPaths = World.GetStash<RegularTrianglePathComponent>();

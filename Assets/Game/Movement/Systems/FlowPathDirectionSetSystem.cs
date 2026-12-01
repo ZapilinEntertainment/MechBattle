@@ -20,7 +20,7 @@ namespace ZE.MechBattle.Ecs
         private Stash<ClearTrianglePathTag> _invalidTrianglePaths;
         private Stash<HexCoordComponent> _hexCoordComponents;
         private Stash<FlowMapPrimaryDirectionComponent> _correctionComponents;
-        private Stash<WaypointMoveTarget> _waypointMoveTargets;
+        private Stash<WaypointMoveTargetComponent> _waypointMoveTargets;
 
         private readonly PortalFlowMapsList _flowMaps;
 
@@ -35,7 +35,7 @@ namespace ZE.MechBattle.Ecs
             _flowPathsFilter = World.Filter
                 .With<FlowTrianglePathComponent>()
                 .With<TrianglePathReadyTag>()
-                .Without<WaypointMoveTarget>()
+                .Without<WaypointMoveTargetComponent>()
                 .Build();
 
             _flowPaths = World.GetStash<FlowTrianglePathComponent>();
@@ -43,7 +43,7 @@ namespace ZE.MechBattle.Ecs
             _hexCoordComponents = World.GetStash<HexCoordComponent>();
             _invalidTrianglePaths = World.GetStash<ClearTrianglePathTag>();
             _correctionComponents = World.GetStash<FlowMapPrimaryDirectionComponent>();
-            _waypointMoveTargets = World.GetStash<WaypointMoveTarget>();
+            _waypointMoveTargets = World.GetStash<WaypointMoveTargetComponent>();
         }
 
         private enum DirectionSearchResult : byte { Undefined, FlowMapNotCalculated, InvalidTrianglePath, Success, HexCoordMiss}

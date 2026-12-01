@@ -14,7 +14,7 @@ namespace ZE.MechBattle
         [ReadOnly] public NativeFilter Filter;
         [ReadOnly] public NativeStash<TriangularPosComponent> TriangularPositions;
         [ReadOnly] public NativeStash<FlowMapPrimaryDirectionComponent> Corrections;
-        public NativeStash<WaypointMoveTarget> WaypointTargets;
+        public NativeStash<WaypointMoveTargetComponent> WaypointTargets;
 
         [ReadOnly] public NativeParallelHashMap<IntTriangularPos, AvoidanceMapData>.ReadOnly AvoidanceMapDataReader;
         public float TriangleHeight;

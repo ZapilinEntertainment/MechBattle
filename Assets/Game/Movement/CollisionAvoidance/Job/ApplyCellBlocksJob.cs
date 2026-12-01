@@ -4,6 +4,7 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
 using ZE.MechBattle.Ecs;
+using ZE.MechBattle.Navigation;
 
 namespace ZE.MechBattle
 {
@@ -12,7 +13,8 @@ namespace ZE.MechBattle
     {
         [ReadOnly] public NativeFilter BlockedCellsFilter;
         [ReadOnly] public NativeStash<CellPassabilityBlockComponent> CellBlocks;
-        public NativeHashMap<Entity, CellMovementData> ActualMovementMap;
+        [ReadOnly] public NativeStash<CellEntityComponent> CellComponents;
+        public NativeHashMap<IntTriangularPos, CellMovementData> ActualMovementMap;
 
         public void Execute()
         {
@@ -22,14 +24,22 @@ namespace ZE.MechBattle
 
                 #region apply cell block
                 var blockComponent = CellBlocks.Get(cellEntity, out var exists);
+
+#if UNITY_EDITOR
                 if (!exists)
+                {
+                    UnityEngine.Debug.LogError("filtered blocked cell have no block component");
                     continue;
+                }
+                    
+#endif
 
                 var occupationFlags = blockComponent.OccupationFlags;
-                if (ActualMovementMap.TryGetValue(cellEntity, out var cellMovementData))
+                var tripos = CellComponents.Get(cellEntity).Tripos;
+                if (ActualMovementMap.TryGetValue(tripos, out var cellMovementData))
                     blockComponent.OccupationFlags = blockComponent.OccupationFlags | cellMovementData.OccupationFlags;
 
-                CellMovementDataMapLogic.TryBlockCell(cellEntity, blockComponent, ActualMovementMap);
+                CellMovementDataMapLogic.TryBlockCell(tripos, blockComponent, ActualMovementMap);
                 #endregion
             }
         }

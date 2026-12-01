@@ -14,7 +14,7 @@ namespace ZE.MechBattle.Ecs
         public World World { get; set;}
         private Filter _regularPathsFilter;
         private Stash<RegularTrianglePathComponent> _regularPaths;
-        private Stash<WaypointMoveTarget> _waypoints;
+        private Stash<WaypointMoveTargetComponent> _waypoints;
         private Stash<ClearTrianglePathTag> _invalidTrianglePaths;
         private Stash<RegularTrianglePathProgressionComponent> _progression;
 
@@ -36,11 +36,11 @@ namespace ZE.MechBattle.Ecs
             _regularPathsFilter = World.Filter
                 .With<RegularTrianglePathComponent>()
                 .Without<RegularTrianglePathProcessingTag>()
-                .Without<WaypointMoveTarget>()
+                .Without<WaypointMoveTargetComponent>()
                 .Build();
 
             _regularPaths = World.GetStash<RegularTrianglePathComponent>();
-            _waypoints = World.GetStash<WaypointMoveTarget>();
+            _waypoints = World.GetStash<WaypointMoveTargetComponent>();
             _progression = World.GetStash<RegularTrianglePathProgressionComponent>();
         }
 

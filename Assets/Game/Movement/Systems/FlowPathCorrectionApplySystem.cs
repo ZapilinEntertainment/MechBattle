@@ -17,7 +17,7 @@ namespace ZE.MechBattle.Ecs {
         private Filter _movingEntitiesFilter;
         private Filter _cellsFilter;
         private Stash<FlowMapPrimaryDirectionComponent> _corrections;
-        private Stash<WaypointMoveTarget> _waypointTargets;
+        private Stash<WaypointMoveTargetComponent> _waypointTargets;
         private Stash<TriangularPosComponent> _triangularPositions;
         private Stash<CellEntityComponent> _cellEntities;
         private Stash<CellMovementDensityComponent> _movementDensity;
@@ -39,7 +39,7 @@ namespace ZE.MechBattle.Ecs {
             _cellsFilter = World.Filter.With<CellEntityComponent>().Build();
 
             _corrections = World.GetStash<FlowMapPrimaryDirectionComponent>();
-            _waypointTargets = World.GetStash<WaypointMoveTarget>();
+            _waypointTargets = World.GetStash<WaypointMoveTargetComponent>();
             _triangularPositions = World.GetStash<TriangularPosComponent>();
             _cellEntities = World.GetStash<CellEntityComponent>();
             _movementDensity = World.GetStash<CellMovementDensityComponent>();

@@ -1,5 +1,3 @@
-using Scellecs.Morpeh;
-using Scellecs.Morpeh.Native;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Mathematics;
@@ -13,27 +11,24 @@ namespace ZE.MechBattle
 
         [BurstCompile]
         public static bool TryBlockCell(
-            Entity cellEntity,  
+            IntTriangularPos tripos,
             CellPassabilityBlockComponent blockComponent,
-            NativeHashMap<Entity, CellMovementData> MoveDataMap) =>
-             MoveDataMap.TryAdd(
-                   cellEntity, 
+            NativeHashMap<IntTriangularPos, CellMovementData> movementMap) =>
+             movementMap.TryAdd(
+                   tripos, 
                    new(blockComponent.PrimaryOccupationEntity, MovementCollisionAvoidancePriority.Immovable, float2.zero, 0, blockComponent.OccupationFlags));
+
 
         [BurstCompile]
         public static bool TryWriteCell(
             IntTriangularPos tripos, 
             CellMovementData cellData,
-            NativeParallelHashMap<IntTriangularPos, Entity>.ReadOnly cellsMap,
-            NativeHashMap<Entity, CellMovementData> movementMap)
+            NativeHashMap<IntTriangularPos, CellMovementData> movementMap)
         {
-            if (!cellsMap.TryGetValue(tripos, out var cellEntity))
+            if (movementMap.TryGetValue(tripos, out var existingCellData) && existingCellData > cellData)
                 return false;
 
-            if (movementMap.TryGetValue(cellEntity, out var existingCellData) && existingCellData > cellData)
-                return false;
-
-            return movementMap.TryAdd(cellEntity, cellData);
+            return movementMap.TryAdd(tripos, cellData);
         }            
 
     }

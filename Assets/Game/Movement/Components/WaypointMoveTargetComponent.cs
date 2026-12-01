@@ -8,12 +8,12 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
     [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
-    public struct WaypointMoveTarget : IComponent 
+    public struct WaypointMoveTargetComponent : IComponent 
     {
         public float3 WorldPos;   
         public IntTriangularPos TriangularPos;
 
-        public WaypointMoveTarget(float3 worldPos, IntTriangularPos tripos)
+        public WaypointMoveTargetComponent(float3 worldPos, IntTriangularPos tripos)
         {
             WorldPos = worldPos;
             TriangularPos = tripos;
