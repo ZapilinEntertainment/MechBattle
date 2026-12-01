@@ -10,12 +10,14 @@ using ZE.MechBattle.Navigation;
 namespace ZE.MechBattle
 {
     [BurstCompile]
+    // optimized by Google AI
     public struct MovementDensityUpdateJob : IJob
     {
-        [ReadOnly]public NativeFilter Filter;
+        [ReadOnly] public NativeFilter Filter;
         [ReadOnly] public NativeStash<CellEntityComponent> Cells;
         [ReadOnly] public NativeHashMap<Entity, CellMovementData>.ReadOnly ActualMovementMap;
         [ReadOnly] public NativeParallelHashMap<IntTriangularPos, Entity>.ReadOnly CellsMap;
+
         public NativeStash<CellMovementDensityComponent> MovementDensity;
 
         private const float OCCUPIED_CELL_DENSITY = 1f;
@@ -23,57 +25,51 @@ namespace ZE.MechBattle
 
         public void Execute()
         {
-            for (var i = 0; i < Filter.length; i++) 
+            // 1. Быстрый сброс плотности всех клеток
+            // (Если клеток > 2000, лучше вынести этот цикл в отдельный IJobParallelFor)
+            var count = Filter.length;
+            for (var i = 0; i < count; i++)
             {
-                var entity = Filter[i];
-                MovementDensity.Get(entity).Value = 0f;
+                MovementDensity.Get(Filter[i]).Value = 0f;
             }
 
-            for (var i = 0; i < Filter.length; i++)
+            // 2. Итерируемся ТОЛЬКО по активным записям в ActualMovementMap, а не по всей карте!
+            var peakOffsets = new PeakNeighbourOffsets();
+            var valleyOffsets = new ValleyNeighbourOffsets();
+
+            foreach (var kvp in ActualMovementMap)
             {
-                var cellEntity = Filter[i];
-                var tripos = Cells.Get(cellEntity).Tripos;
-                if (!ActualMovementMap.TryGetValue(cellEntity, out var movementData))
-                {
+                if (kvp.Value.ProjectionStepIndex != 0)
                     continue;
-                }
 
-                if (movementData.ProjectionStepIndex == 0)
+                var cellEntity = kvp.Key;
+                MovementDensity.Get(cellEntity).Value = OCCUPIED_CELL_DENSITY;
+
+                var tripos = Cells.Get(cellEntity).Tripos;
+
+                if (tripos.IsPeak)
                 {
-                    MovementDensity.Get(cellEntity).Value = OCCUPIED_CELL_DENSITY;
-
-                    if (tripos.IsPeak)
+                    foreach (var neighbourPos in new TriangleNeighboursEnumerator<PeakNeighbourOffsets>(tripos, peakOffsets))
                     {
-                        var offset = new PeakNeighbourOffsets();
-                        foreach (var neighbourPos in new TriangleNeighboursEnumerator<PeakNeighbourOffsets>(tripos, offset))
+                        if (CellsMap.TryGetValue(neighbourPos, out var neighbourCellEntity))
                         {
-                            if (CellsMap.TryGetValue(neighbourPos, out var neighbourCellEntity))
-                                UpdateCellDensity(neighbourCellEntity, NEIGHBOUR_CELL_DENSITY);
-                        }
-                    }
-                    else
-                    {
-                        var offset = new ValleyNeighbourOffsets();
-                        foreach (var neighbourPos in new TriangleNeighboursEnumerator<ValleyNeighbourOffsets>(tripos, offset))
-                        {
-                            if (CellsMap.TryGetValue(neighbourPos, out var neighbourCellEntity))
-                                UpdateCellDensity(neighbourCellEntity, NEIGHBOUR_CELL_DENSITY);
+                            ref var density = ref MovementDensity.Get(neighbourCellEntity);
+                            density.Value = math.max(density.Value, NEIGHBOUR_CELL_DENSITY);
                         }
                     }
                 }
                 else
                 {
-                    // note: entity's own reservation may affect
-                    // _movementDensity.Set(cellEntity, new(RESERVED_CELL_DENSITY));
+                    foreach (var neighbourPos in new TriangleNeighboursEnumerator<ValleyNeighbourOffsets>(tripos, valleyOffsets))
+                    {
+                        if (CellsMap.TryGetValue(neighbourPos, out var neighbourCellEntity))
+                        {
+                            ref var density = ref MovementDensity.Get(neighbourCellEntity);
+                            density.Value = math.max(density.Value, NEIGHBOUR_CELL_DENSITY);
+                        }
+                    }
                 }
             }
         }
-
-        private void UpdateCellDensity(Entity cellEntity, float newValue)
-        {
-            ref var component = ref MovementDensity.Get(cellEntity);
-            component.Value = math.max(component.Value, newValue);
-        }
-             
     }
 }
