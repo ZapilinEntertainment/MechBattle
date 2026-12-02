@@ -11,7 +11,7 @@ namespace ZE.MechBattle.Ecs {
     {
         private Filter _moveFilter;
         private Stash<PositionComponent> _positions;
-        private Stash<WaypointMoveTarget> _waypoints;
+        private Stash<WaypointMoveTargetComponent> _waypoints;
         private Stash<MoveSpeedComponent> _moveSpeed;
         private Stash<NextPositionComponent> _nextPositionComponent;
         private readonly float _invertedTriangleHeight;
@@ -24,12 +24,12 @@ namespace ZE.MechBattle.Ecs {
         public override void OnAwake() 
         {
             _moveFilter = World.Filter
-                .With<WaypointMoveTarget>()
+                .With<WaypointMoveTargetComponent>()
                 .With<MoveSpeedComponent>()
                 .Build();
 
             _positions = World.GetStash<PositionComponent>();
-            _waypoints = World.GetStash<WaypointMoveTarget>();
+            _waypoints = World.GetStash<WaypointMoveTargetComponent>();
             _moveSpeed = World.GetStash<MoveSpeedComponent>();
             _nextPositionComponent = World.GetStash<NextPositionComponent>();
         }

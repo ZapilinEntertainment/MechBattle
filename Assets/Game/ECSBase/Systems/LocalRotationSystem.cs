@@ -15,6 +15,7 @@ namespace ZE.MechBattle.Ecs {
         private Stash<RotationSpeedComponent> _rotationSpeeds;
         private Stash<LocalRotationLimitComponent> _localRotationLimits;
         private Stash<LocalRotationComponent> _localRotations;
+        private Stash<TransformUpdateComponent> _updateComponents;
         private readonly TransformAspectHandler _transformAspectHandler;
 
         public LocalRotationSystem(SceneFlagsManager flags, TransformAspectHandler transformAspectHandler) : base(flags)
@@ -27,12 +28,14 @@ namespace ZE.MechBattle.Ecs {
             _unlimitedRotationsFilter = World.Filter
                 .With<LocalRotationComponent>()
                 .With<LocalTargetRotationComponent>()
+                .With<RotationSpeedComponent>()
                 .Without<LocalRotationLimitComponent>()
                 .Build();
 
             _limitedRotationsFilter = World.Filter
                 .With<LocalRotationComponent>()
                 .With<LocalTargetRotationComponent>()
+                .With<RotationSpeedComponent>()
                 .With<LocalRotationLimitComponent>()
                 .Build();
 
@@ -40,6 +43,7 @@ namespace ZE.MechBattle.Ecs {
             _rotationSpeeds = World.GetStash<RotationSpeedComponent>();
             _localRotationLimits = World.GetStash<LocalRotationLimitComponent>();
             _localRotations = World.GetStash<LocalRotationComponent>();
+            _updateComponents = World.GetStash<TransformUpdateComponent>();
         }
 
         public override void OnUpdate(float deltaTime)
@@ -56,12 +60,6 @@ namespace ZE.MechBattle.Ecs {
 
             if (_limitedRotationsFilter.IsNotEmpty())
             {
-                foreach (var entity in _limitedRotationsFilter)
-                {
-                    _transformAspectHandler.AddUpdateTag(entity);
-                }
-                World.Commit();
-
                 var filter = _limitedRotationsFilter.AsNative();
                 var job = new LocalLimitedRotationJob()
                 {
@@ -70,9 +68,10 @@ namespace ZE.MechBattle.Ecs {
                     Limits = _localRotationLimits.AsNative(),
                     LocalRotations = _localRotations.AsNative(),
                     LocalTargetRotations = _localTargetRotations.AsNative(),
-                    RotationSpeeds = _rotationSpeeds.AsNative()
+                    RotationSpeeds = _rotationSpeeds.AsNative(),
+                    UpdateComponents = _updateComponents.AsNative()
                 };
-                World.JobHandle = job.Schedule(filter.length, 16);
+                World.JobHandle = job.Schedule(filter.length, 16, World.JobHandle);
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("local limited rotation job");
 #endif

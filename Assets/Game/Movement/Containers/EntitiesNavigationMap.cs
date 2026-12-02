@@ -10,6 +10,7 @@ namespace ZE.MechBattle
 {
     public interface IEntitiesNavigationMap : IEntitiesMap, IUpdatableMap 
     {
+        IReadOnlyDictionary<IntTriangularPos, Entity> CellsMap { get; }
         bool TryGetNavigationCellEntity(IntTriangularPos tripos, out Entity entity) => TryGetEntity(tripos, out entity);
     }
 
@@ -19,6 +20,8 @@ namespace ZE.MechBattle
         public IEnumerable<int2> HexCoords => _hexes.Keys;
 
         IEnumerable<INavigationHex> INavigationMap.Hexes => Hexes;
+
+        public IReadOnlyDictionary<IntTriangularPos, Entity> CellsMap => _cells;
 
         private Dictionary<int2, HexEntityWrapper> _hexes = new();
         private Dictionary<IntTriangularPos, Entity> _cells = new();

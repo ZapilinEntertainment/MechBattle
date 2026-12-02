@@ -16,7 +16,7 @@ namespace ZE.MechBattle.Ecs
     {
         private readonly Stash<PositionComponent> _positions;
         private readonly Stash<RotationComponent> _rotations;
-        private readonly Stash<TransformUpdatedTag> _updateTags;
+        private readonly Stash<TransformUpdateComponent> _updateComponents;
         private readonly Stash<TriangularPosComponent> _triangularPositions;
         private readonly Stash<HexCoordComponent> _hexCoordComponents;
         private readonly Stash<LocalPositionComponent> _localPositions;
@@ -31,7 +31,7 @@ namespace ZE.MechBattle.Ecs
 
             _positions = world.GetStash<PositionComponent>();
             _rotations = world.GetStash<RotationComponent>();
-            _updateTags = world.GetStash<TransformUpdatedTag>();
+            _updateComponents = world.GetStash<TransformUpdateComponent>();
             _triangularPositions = world.GetStash<TriangularPosComponent>();
             _hexCoordComponents = world.GetStash<HexCoordComponent>();
 
@@ -110,6 +110,7 @@ namespace ZE.MechBattle.Ecs
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void i_SetRotation(Entity entity, quaternion rotation) =>
             _rotations.Set(entity, new() { Value = rotation });
+
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void i_SetLocalRotation(Entity entity, quaternion rotation) =>
@@ -343,7 +344,7 @@ namespace ZE.MechBattle.Ecs
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void AddUpdateTag(Entity entity) => _updateTags.Set(entity);
+        public void AddUpdateTag(Entity entity) => _updateComponents.Set(entity, new() { UpdateRequired = true});
 
         [BurstCompile]
         private static RigidTransform LocalToWorld(float3 parentWorldPos, quaternion parentWorldRot, float3 childLocalPos, quaternion childLocalRot)

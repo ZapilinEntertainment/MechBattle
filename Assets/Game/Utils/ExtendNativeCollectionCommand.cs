@@ -95,5 +95,25 @@ namespace ZE.Utils
             else
                 return array;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static NativeList<TValue> ExecuteIfNeeded<TValue>(NativeList<TValue> list, int newCapacity, Allocator allocator, bool clear = true)
+            where TValue : unmanaged
+        {
+            if (list.IsCreated)
+            {
+                if (list.Capacity < newCapacity)
+                {
+                    list.SetCapacity(newCapacity);
+                }
+                if (clear)
+                    list.Clear();
+            }
+            else
+            {
+                list = new NativeList<TValue>(newCapacity, allocator);
+            }
+            return list;
+        }
     }
 }

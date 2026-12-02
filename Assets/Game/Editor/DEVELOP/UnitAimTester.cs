@@ -27,7 +27,7 @@ namespace ZE.MechBattle.Develop
 
         private Stash<LocalTargetRotationComponent> _localTargetRotationStash;
         private Stash<RotationSpeedComponent> _rotationSpeedStash;
-        private Stash<TransformUpdatedTag> _transformUpdateTags;
+        private Stash<TransformUpdateComponent> _transformUpdateTags;
         private Stash<EntityDisposeTag> _disposeTags;
 
         private Stash<WeaponTowerComponent> _weaponTowerComponents;
@@ -60,7 +60,7 @@ namespace ZE.MechBattle.Develop
 
             _localTargetRotationStash = world.GetStash<LocalTargetRotationComponent>();
             _rotationSpeedStash = world.GetStash<RotationSpeedComponent>();
-            _transformUpdateTags = world.GetStash<TransformUpdatedTag>();
+            _transformUpdateTags = world.GetStash<TransformUpdateComponent>();
             _disposeTags = world.GetStash<EntityDisposeTag>();
 
             _weaponTowerComponents = world.GetStash<WeaponTowerComponent>();
@@ -141,7 +141,7 @@ namespace ZE.MechBattle.Develop
         [Button(nameof(UpdateTransforms)), EnableInPlayMode]
         private void UpdateTransforms()
         {
-            _transformUpdateTags.Set(_unitEntity);
+            _transformUpdateTags.Set(_unitEntity, new() { UpdateRequired = true});
         }
 
         [Button(nameof(ResetTank)), EnableInPlayMode]

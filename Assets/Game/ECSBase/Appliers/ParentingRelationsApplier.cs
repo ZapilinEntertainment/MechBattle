@@ -73,12 +73,19 @@ namespace ZE.MechBattle.Ecs
         public bool CreateSimpleParentingBond(Entity parentEntity, Entity childEntity)
         {
             var existingGrandparentComponent = _parents.Get(parentEntity, out var grandparentExists);
-
+#if UNITY_EDITOR
+            // todo: rework to transform depth check
             if (grandparentExists && existingGrandparentComponent.Value == childEntity)
             {
                 UnityEngine.Debug.LogError("cannot create circular bond");
                 return false;
-            }                
+            }
+#endif
+            if (_world.IsDisposed(parentEntity))
+            {
+                UnityEngine.Debug.LogError("failed: parent is disposed");
+                return false;
+            }
 
             _parents.Set(childEntity, new(parentEntity));
             return true;

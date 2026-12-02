@@ -10,71 +10,53 @@ using ZE.MechBattle.Navigation;
 namespace ZE.MechBattle
 {
     [BurstCompile]
+    // optimized by Google AI
     public struct MovementDensityUpdateJob : IJob
     {
-        [ReadOnly]public NativeFilter Filter;
+        [ReadOnly] public NativeFilter Filter;
         [ReadOnly] public NativeStash<CellEntityComponent> Cells;
-        [ReadOnly] public NativeStash<CellMovementDataComponent> MovementData;
-        public NativeStash<CellMovementDensityComponent> MovementDensity;
-        public NativeParallelHashMap<IntTriangularPos, Entity> CellsMap;
+        [ReadOnly] public NativeHashMap<IntTriangularPos, CellMovementData>.ReadOnly ActualMovementMap;
+        public NativeHashMap<IntTriangularPos, float> MovementDensityMap;
 
         private const float OCCUPIED_CELL_DENSITY = 1f;
-        private const float NEIGHBOUR_CELL_DENSITY = 0.5f;
+        private const float PROJECTED_CELL_DENSITY = 0.75f;
+        private const float NEIGHBOUR_CELL_DENSITY = 0.5f;       
 
         public void Execute()
         {
-            for (var i = 0; i < Filter.length; i++) 
-            {
-                var entity = Filter[i];
-                MovementDensity.Get(entity).Value = 0f;
-            }
+            var peakOffsets = new PeakNeighbourOffsets();
+            var valleyOffsets = new ValleyNeighbourOffsets();
 
-            for (var i = 0; i < Filter.length; i++)
+            foreach (var kvp in ActualMovementMap)
             {
-                var cellEntity = Filter[i];
-                var tripos = Cells.Get(cellEntity).Tripos;
-                var movementDataComponent = MovementData.Get(cellEntity, out var haveMovementData);
-                if (!haveMovementData)
-                {
+                if (kvp.Value.ProjectionStepIndex != 0)
                     continue;
-                }
 
-                if (movementDataComponent.Value.ProjectionStepIndex == 0)
+                var tripos = kvp.Key;
+                TryUpdateDensityValue(tripos, kvp.Value.IsRealOccupationCell ? OCCUPIED_CELL_DENSITY : PROJECTED_CELL_DENSITY);
+
+                if (tripos.IsPeak)
                 {
-                    MovementDensity.Get(cellEntity).Value = OCCUPIED_CELL_DENSITY;
-
-                    if (tripos.IsPeak)
+                    foreach (var neighbourPos in new TriangleNeighboursEnumerator<PeakNeighbourOffsets>(tripos, peakOffsets))
                     {
-                        var offset = new PeakNeighbourOffsets();
-                        foreach (var neighbourPos in new TriangleNeighboursEnumerator<PeakNeighbourOffsets>(tripos, offset))
-                        {
-                            if (CellsMap.TryGetValue(neighbourPos, out var neighbourCellEntity))
-                                UpdateCellDensity(neighbourCellEntity, NEIGHBOUR_CELL_DENSITY);
-                        }
-                    }
-                    else
-                    {
-                        var offset = new ValleyNeighbourOffsets();
-                        foreach (var neighbourPos in new TriangleNeighboursEnumerator<ValleyNeighbourOffsets>(tripos, offset))
-                        {
-                            if (CellsMap.TryGetValue(neighbourPos, out var neighbourCellEntity))
-                                UpdateCellDensity(neighbourCellEntity, NEIGHBOUR_CELL_DENSITY);
-                        }
+                        TryUpdateDensityValue(neighbourPos, NEIGHBOUR_CELL_DENSITY);
                     }
                 }
                 else
                 {
-                    // note: entity's own reservation may affect
-                    // _movementDensity.Set(cellEntity, new(RESERVED_CELL_DENSITY));
+                    foreach (var neighbourPos in new TriangleNeighboursEnumerator<ValleyNeighbourOffsets>(tripos, valleyOffsets))
+                    {
+                        TryUpdateDensityValue(neighbourPos, NEIGHBOUR_CELL_DENSITY);
+                    }
                 }
             }
         }
 
-        private void UpdateCellDensity(Entity cellEntity, float newValue)
+        private void TryUpdateDensityValue(IntTriangularPos tripos, float newDensity)
         {
-            ref var component = ref MovementDensity.Get(cellEntity);
-            component.Value = math.max(component.Value, newValue);
+            var cellDensityValue = MovementDensityMap.TryGetValue(tripos, out var existingCellValue) ? existingCellValue : 0f;
+            cellDensityValue = math.max(cellDensityValue, newDensity);
+            MovementDensityMap[tripos] = cellDensityValue;
         }
-             
     }
 }

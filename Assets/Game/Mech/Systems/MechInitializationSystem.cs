@@ -11,9 +11,9 @@ namespace ZE.MechBattle.Ecs {
         private Filter _filter;
         private Stash<MechChassisComponent> _chassisComponents;
         private Stash<MechChassisInitializedTag> _initTags;
-        private Stash<ChildTransformLastSyncStampComponent> _transformSyncStamps;
         private Stash<ViewLoadRequestComponent> _viewLoadRequests;
         private Stash<ChassisSettingsComponent> _chassisSettings;
+        private Stash<TransformDepthComponent> _transformDepths;
 
         public void OnAwake() 
         {
@@ -24,9 +24,9 @@ namespace ZE.MechBattle.Ecs {
 
             _chassisComponents = World.GetStash<MechChassisComponent>();
             _initTags = World.GetStash<MechChassisInitializedTag>();
-            _transformSyncStamps = World.GetStash<ChildTransformLastSyncStampComponent>();
             _viewLoadRequests = World.GetStash<ViewLoadRequestComponent>();
             _chassisSettings = World.GetStash<ChassisSettingsComponent>();
+            _transformDepths = World.GetStash<TransformDepthComponent>();
         }
 
         public void OnUpdate(float deltaTime) 
@@ -35,7 +35,7 @@ namespace ZE.MechBattle.Ecs {
             {
                 var chassisComponent = _chassisComponents.Get(chassisEntity);
                 var chassisReady =
-                    CheckIfChassisPartReady(chassisEntity)
+                    !_viewLoadRequests.Has(chassisEntity)
                     && CheckIfChassisPartReady(chassisComponent.LeftLeg.Hip)
                     && CheckIfChassisPartReady(chassisComponent.LeftLeg.Ankle)
                     && CheckIfChassisPartReady(chassisComponent.LeftLeg.Foot)
@@ -57,6 +57,6 @@ namespace ZE.MechBattle.Ecs {
 
         public void Dispose() { }
 
-        private bool CheckIfChassisPartReady(Entity partEntity) => !_viewLoadRequests.Has(partEntity) && _transformSyncStamps.Has(partEntity);
+        private bool CheckIfChassisPartReady(Entity partEntity) => !_viewLoadRequests.Has(partEntity) && _transformDepths.Has(partEntity);
     }
 }

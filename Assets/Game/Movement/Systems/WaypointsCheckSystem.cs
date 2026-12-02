@@ -10,7 +10,7 @@ namespace ZE.MechBattle.Ecs {
     {
         private Filter _filter;
         private Stash<PositionComponent> _positions;
-        private Stash<WaypointMoveTarget> _waypoints;
+        private Stash<WaypointMoveTargetComponent> _waypoints;
 
         public WaypointsCheckSystem(SceneFlagsManager flags) : base(flags)
         {
@@ -18,10 +18,10 @@ namespace ZE.MechBattle.Ecs {
 
         public override void OnAwake()
         {
-            _filter = World.Filter.With<WaypointMoveTarget>().Build();
+            _filter = World.Filter.With<WaypointMoveTargetComponent>().Build();
 
             _positions = World.GetStash<PositionComponent>();
-            _waypoints = World.GetStash<WaypointMoveTarget>();
+            _waypoints = World.GetStash<WaypointMoveTargetComponent>();
         }
 
         public override void OnUpdate(float deltaTime)

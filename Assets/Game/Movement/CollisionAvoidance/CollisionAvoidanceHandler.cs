@@ -45,16 +45,6 @@ namespace ZE.MechBattle
                 detourTripos = currentTripos;
                 return false;
             }
-        }
-
-        public bool CanEntitiesGoThrough(Entity entityA, Entity entityB)
-        {
-            return true;
-            return !_affinityHandler.AreEntitiesHostile(entityA, entityB);
-            //var agentA = _navigationAgents.Get(entityA);
-            //var agentB = _navigationAgents.Get(entityB);
-            
-        }
-    
+        }    
     }
 }

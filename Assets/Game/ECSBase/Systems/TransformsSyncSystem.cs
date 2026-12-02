@@ -1,5 +1,4 @@
 using Scellecs.Morpeh;
-using Scellecs.Morpeh.Native;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.IL2CPP.CompilerServices;
@@ -7,6 +6,7 @@ using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine.Jobs;
 using VContainer;
+using ZE.Utils;
 
 namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
@@ -19,31 +19,32 @@ namespace ZE.MechBattle.Ecs {
         private Stash<TransformComponent> _transforms;
         private Stash<PositionComponent> _positions;
         private Stash<RotationComponent> _rotation;
-        private int _currentSyncTableCapacity;
-        private NativeParallelHashMap<int, RigidTransform> _syncTable;
+        private Stash<TransformUpdateComponent> _updateComponents;
+
+        private NativeArray<int> _transformDataIndices;
+        private readonly NativeList<RigidTransform> _transformPoints;
+
         private readonly TransformAccessManager _transformAccessManager;
-        private const int DEFAULT_CAPACITY = 64;
 
         [Inject]
         public TransformsSyncSystem(TransformAccessManager transformAccessManager)
         {
             _transformAccessManager = transformAccessManager;
-
-            _syncTable = new(DEFAULT_CAPACITY, Allocator.Persistent);
-            _currentSyncTableCapacity = DEFAULT_CAPACITY;
+            _transformPoints = new(1024, Allocator.Persistent);
         }
 
         public void OnAwake() 
         {
             _filter = World.Filter
                 .With<TransformComponent>()
-                .With<TransformUpdatedTag>()
+                .With<TransformUpdateComponent>()
                 .Without<EntityDisposeTag>()
                 .Build();
 
             _transforms = World.GetStash<TransformComponent>();
             _positions = World.GetStash<PositionComponent>();
             _rotation = World.GetStash<RotationComponent>();
+            _updateComponents = World.GetStash<TransformUpdateComponent>();
         }
 
         public void OnUpdate(float deltaTime) 
@@ -51,91 +52,72 @@ namespace ZE.MechBattle.Ecs {
             if (_filter.IsEmpty())
                 return;
 
-            var nativeFilter = _filter.AsNative();
-            var elementsCount = nativeFilter.length;
-            if (elementsCount > _currentSyncTableCapacity)
-                IncreaseSyncTableCapacity(elementsCount);
-
-            _syncTable.Clear();
-            var prepareDataJob = new PrepareTransformsDataJob()
+            // prepare data arrays
+            var transformAccessArray = _transformAccessManager.TransformsArray;
+            var transformAccessLength = transformAccessArray.length;
+            _transformDataIndices = ExtendNativeCollectionCommand.ExecuteIfNeeded(_transformDataIndices, transformAccessLength, Allocator.Persistent);
+            for (var i = 0; i < transformAccessLength; i++)
             {
-                Entities = nativeFilter,
-                Transforms = _transforms.AsNative(),
-                Positions = _positions.AsNative(),
-                Rotations = _rotation.AsNative(),
-                KeysToIndexMap = _transformAccessManager.KeysMap.AsReadOnly(),
-                SyncData = _syncTable.AsParallelWriter()
-            };
-            var prepareDataHandle = prepareDataJob.Schedule(nativeFilter.length, 64, World.JobHandle);
-
-            var syncJob = new TransformSyncParallelJob()
-            {
-                SyncData = _syncTable.AsReadOnly(),
-            };
-            World.JobHandle = syncJob.ScheduleByRef(_transformAccessManager.TransformsArray, prepareDataHandle);
-        }
-
-        public void Dispose()
-        {
-            if (_syncTable.IsCreated)
-                _syncTable.Dispose();
-        }
-
-        private void IncreaseSyncTableCapacity(int requiredCapacity)
-        {
-            while (_currentSyncTableCapacity < requiredCapacity)
-                _currentSyncTableCapacity *= 2;
-
-            var newTable = new NativeParallelHashMap<int, RigidTransform>(_currentSyncTableCapacity, Allocator.Persistent);
-            foreach (var kvp in _syncTable)
-            {
-                newTable.Add(kvp.Key, kvp.Value);
+                _transformDataIndices[i] = -1;
             }
+            _transformPoints.Clear();
 
-            _syncTable.Dispose();
-            _syncTable = newTable;
-        }
-
-        [BurstCompile]
-        private struct PrepareTransformsDataJob : IJobParallelFor
-        {
-            [ReadOnly] public NativeFilter Entities;
-            [ReadOnly] public NativeStash<TransformComponent> Transforms;
-            [ReadOnly] public NativeParallelHashMap<int,int>.ReadOnly KeysToIndexMap;
-            [ReadOnly] public NativeStash<PositionComponent> Positions;
-            [ReadOnly] public NativeStash<RotationComponent> Rotations;
-
-            [WriteOnly]public NativeParallelHashMap<int, RigidTransform>.ParallelWriter SyncData;
-
-            public void Execute(int index)
+            // read data from actual entities
+            var keysMap = _transformAccessManager.KeysMap;
+            var nextWriteIndex = 0;
+            foreach (var entity in _filter)
             {
-                var entity = Entities[index];
-                var key = Transforms.Get(entity).Key;
-                if (KeysToIndexMap.TryGetValue(key, out var transformIndex))
+                ref var updateComponent = ref _updateComponents.Get(entity);
+                if (!updateComponent.UpdateRequired)
+                    continue;
+
+                var key = _transforms.Get(entity).Key;
+                if (keysMap.TryGetValue(key, out var transformIndex))
                 {
-                    SyncData.TryAdd(transformIndex, new(Rotations.Get(entity).Value, Positions.Get(entity).Value));
-                }       
-                #if UNITY_EDITOR
+                    _transformDataIndices[transformIndex] = nextWriteIndex;
+                    _transformPoints.Add(new(_rotation.Get(entity).Value, _positions.Get(entity).Value));
+                    nextWriteIndex++;
+                }
+#if UNITY_EDITOR
                 else
                 {
                     UnityEngine.Debug.LogWarning($"transform key {key} not found");
                 }
-                #endif
+#endif
+
+                updateComponent.UpdateRequired = false;
             }
+            var syncJob = new TransformSyncParallelJob()
+            {
+                IndicesArray = _transformDataIndices,
+                DataArray = _transformPoints.AsArray()
+            };
+            World.JobHandle = syncJob.ScheduleByRef(_transformAccessManager.TransformsArray);
+#if MORPEH_JOB_TRACKING
+            UnityEngine.Debug.Log("transform sync job");
+#endif
+        }
+
+        public void Dispose()
+        {
+            _transformDataIndices.Dispose();
+            _transformPoints.Dispose();
         }
 
         [BurstCompile]
         private struct TransformSyncParallelJob : IJobParallelForTransform
         {
-            [ReadOnly] public NativeParallelHashMap<int, RigidTransform>.ReadOnly SyncData;
+            [ReadOnly] public NativeArray<int> IndicesArray;
+            [ReadOnly] public NativeArray<RigidTransform> DataArray;
 
             public void Execute(int index, TransformAccess transform)
             {
-               if (SyncData.TryGetValue(index, out var data))
-                {                    
-                    transform.SetPositionAndRotation(data.pos, data.rot);
-                }
-                    
+                var dataIndex = IndicesArray[index];
+                if (dataIndex == -1)
+                    return;
+
+                var data = DataArray[dataIndex];
+                transform.SetPositionAndRotation(data.pos, data.rot);
             }
         }
     }

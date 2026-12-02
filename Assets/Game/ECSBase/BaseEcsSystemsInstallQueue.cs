@@ -15,12 +15,11 @@ namespace ZE.MechBattle.Ecs
             installer.AddSystem<AttackTargetValidationSystem>(SystemGroupOrder.Default);
             installer.AddSystem<AttackTargetSpecificationSystem>(SystemGroupOrder.Default);
             installer.AddSystem<WeaponTargetSelectSystem>(SystemGroupOrder.Default);
-            installer.AddSystem<CompositeTargetClearTagSystem>(SystemGroupOrder.AfterDispose);           
+            installer.AddSystem<CompositeTargetClearTagSystem>(SystemGroupOrder.AfterDispose);
 
-            // requires job completion
-            installer.AddSystem<LocalRotationSystem>(SystemGroupOrder.TransformUpdates1);
-          
-            installer.AddSystem<HierarchyTransformUpdateTagSync>(SystemGroupOrder.TransformUpdates2);
+            installer.AddSystem<TransformDepthAssignSystem>(SystemGroupOrder.TransformUpdates1);
+            installer.AddSystemWithJobScheduling<LocalRotationSystem>(SystemGroupOrder.TransformUpdates1);          
+            installer.AddSystemWithJobScheduling<HierarchyTransformUpdateSyncSystem>(SystemGroupOrder.TransformUpdates1);
             installer.AddSystem<ChildPointsUpdateSystem>(SystemGroupOrder.TransformUpdates2);
             installer.AddSystem<TransformsSyncSystem>(SystemGroupOrder.TransformUpdates2);
 
@@ -32,7 +31,6 @@ namespace ZE.MechBattle.Ecs
 
             installer.AddSystem<LifetimeTrackingSystem>(SystemGroupOrder.Dispose);
             installer.AddSystem<EntityDisposeSystem>(SystemGroupOrder.Dispose);
-            installer.AddSystem<TagsClearSystem<TransformUpdatedTag>>(SystemGroupOrder.Dispose);
             installer.AddSystem<CompletedRequestsClearSystem>(SystemGroupOrder.Dispose);
         }
     }
