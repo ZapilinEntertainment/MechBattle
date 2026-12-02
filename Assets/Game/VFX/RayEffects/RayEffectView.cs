@@ -7,7 +7,6 @@ namespace ZE.MechBattle
     {
         [SerializeField] private LineRenderer _lineRenderer;
         [SerializeField] private Transform _endEffect;
-        private bool _isDestroyed = false;
 
         public Vector3 Start { get => _lineRenderer.GetPosition(0); set => _lineRenderer.SetPosition(0, value); }
         public Vector3 End { get => _lineRenderer.GetPosition(1); set
@@ -29,10 +28,5 @@ namespace ZE.MechBattle
 
         public void OnGet() { }
         public void OnRelease() { }
-
-        private void OnDestroy()
-        {
-            _isDestroyed = true;
-        }
     }
 }

@@ -1,7 +1,9 @@
+using System;
 using UnityEngine;
 
 namespace ZE.MechBattle
 {
+    [Serializable]
     public class WeaponProjectileFiringConfig : IWeaponFeatureConfig
     {        
         [field: SerializeField] public WeaponAimCheckMethod AimCheckMethod { get; private set; }

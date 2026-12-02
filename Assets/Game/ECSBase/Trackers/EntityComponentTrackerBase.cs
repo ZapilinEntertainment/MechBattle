@@ -25,6 +25,7 @@ namespace ZE.MechBattle
             var conditionResult = CheckCondition();
             if (conditionResult == TrackingStatus.ContinueWait)
                 WaitUntilConditionMatched();
+            // .LogExceptionsAndForget() - will appear after 6000.7
         }
 
         abstract protected bool IsStashConditionMatch();

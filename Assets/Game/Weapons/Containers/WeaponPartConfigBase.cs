@@ -1,8 +1,10 @@
+using System;
 using Unity.Mathematics;
 using UnityEngine;
 
 namespace ZE.MechBattle.Weapons
 {
+    [Serializable]
     public abstract class WeaponPartConfigBase : IWeaponFeatureConfig
     {
         [field: SerializeField] public bool AutoStow { get; private set; }

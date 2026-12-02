@@ -15,7 +15,9 @@ namespace ZE.MechBattle
         [field: SerializeField, EnableIf(nameof(_unlockEditing))] public float3 LeftFootDefaultLocalPos { get; private set; }
         [field: SerializeField, EnableIf(nameof(_unlockEditing))] public float3 RightFootDefaultLocalPos { get; private set; }
         [field: SerializeField, EnableIf(nameof(_unlockEditing))] public ChassisSettings ChassisSettings { get; private set; }
+#pragma warning disable CS0414
         [SerializeField] private bool _unlockEditing = false;
+#pragma warning restore
 
         public bool TryUpdateData(MechView mechView, StepSettings stepSettings)
         {

@@ -11,7 +11,6 @@ namespace ZE.MechBattle.Ecs {
     {
         public World World { get; set;}
 
-        private bool _mapCalculated = false;
         private Filter _addFilter;
         private Stash<BlockZoneConfigComponent> _blockConfigs;
         private Stash<CellsBlockerTag> _blockTokens;
