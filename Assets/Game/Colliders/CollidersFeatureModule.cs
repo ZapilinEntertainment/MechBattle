@@ -2,10 +2,12 @@ using VContainer;
 using VContainer.Unity;
 using ZE.MechBattle.Ecs;
 using ZE.MechBattle.Colliders;
+using System;
 
 namespace ZE.MechBattle
 {
-    public class CollidersFeatureInstaller : EcsFeatureModule<ColliderSystemsInstaller>, IAppFeatureScopeInstaller, ISceneFeatureScopeInstaller
+    [Serializable]
+    public class CollidersFeatureModule : EcsFeatureModule<ColliderSystemsInstaller>, IAppFeatureScopeInstaller, ISceneFeatureScopeInstaller
     {
         protected override ColliderSystemsInstaller CreateQueue() => new();
 

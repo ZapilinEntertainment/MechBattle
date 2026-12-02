@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using VContainer;
 using ZE.MechBattle.Ecs;
@@ -6,6 +7,7 @@ using ZE.MechBattle.Weapons;
 
 namespace ZE.MechBattle
 {
+    [Serializable]
     public class EnergySystemFeatureModule : 
         EcsFeatureModule<EnergySystemsInstallQueue>, 
         ISessionAsyncResourceLoader, 

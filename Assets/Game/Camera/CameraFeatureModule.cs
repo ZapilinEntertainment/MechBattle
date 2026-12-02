@@ -1,9 +1,11 @@
+using System;
 using System.IO;
 using UnityEngine;
 using VContainer;
 
 namespace ZE.MechBattle
 {
+    [Serializable]
     public class CameraFeatureModule : IFeatureModule, IAppFeatureScopeInstaller, ISceneFeatureInitializer
     {
         public void AppScopeInstall(IContainerBuilder builder)

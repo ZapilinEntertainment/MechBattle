@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using VContainer;
 using ZE.MechBattle.Ecs;
@@ -5,6 +6,7 @@ using ZE.MechBattle.Vfx;
 
 namespace ZE.MechBattle
 {
+    [Serializable]
     public class VfxFeatureModule : EcsFeatureModule<VfxFeatureSystemsInstallQueue>, IAppFeatureScopeInstaller, ISessionAsyncResourceLoader, ISessionFeatureScopeInstaller
     {
         protected override VfxFeatureSystemsInstallQueue CreateQueue() => new();

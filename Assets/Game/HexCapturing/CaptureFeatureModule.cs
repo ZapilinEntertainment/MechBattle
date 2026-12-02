@@ -1,9 +1,10 @@
-using Scellecs.Morpeh;
+using System;
 using VContainer;
 using ZE.MechBattle.Ecs;
 
 namespace ZE.MechBattle
 {
+    [Serializable]
     public class CaptureFeatureModule : EcsFeatureModule<CaptureSystemsInstallQueue>
     {
         protected override CaptureSystemsInstallQueue CreateQueue() => new();
