@@ -77,7 +77,9 @@ namespace ZE.MechBattle.Movement.CollisionAvoidance
             if (!exists)
             {
 #if UNITY_EDITOR
+#pragma warning disable CS0618
                 UnityEngine.Debug.LogWarning($"you trying to block cell {cellEntity.GetComponent<CellEntityComponent>().Tripos} by entity {blockerEntity.Id} with no block component");
+#pragma warning restore
 #endif
                 return;
             }

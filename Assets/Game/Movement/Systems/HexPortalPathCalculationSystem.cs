@@ -6,6 +6,7 @@ using VContainer;
 using Unity.Collections;
 using ZE.MechBattle.Navigation;
 using ZE.Utils;
+using NUnit.Framework;
 
 
 namespace ZE.MechBattle.Ecs {
@@ -73,6 +74,9 @@ namespace ZE.MechBattle.Ecs {
 
         protected override void OnEntityPathCalculated(Entity entity, HexPortalsPath path)
         {
+            if (path.Points.Length == 0)
+                OnEntityPathFailed(entity, path);
+
             var firstPortalId = path.Points[0];
             _progressionComponents.Add(entity, new(path.NodesCount, _navHandler.GetTargetHexCoord(entity, firstPortalId)));
             _calculationTags.Remove(entity);
@@ -99,6 +103,9 @@ namespace ZE.MechBattle.Ecs {
                 token = PathCalculationProcessToken.Invalid;
                 return false;
             }
+
+            Assert.AreEqual(HexMath.DefineHex(startTripos, _map.TriangleHeight, _map.HexEdgeLength), endpoints.start.HexCoord, "start tripos is not in start hex");
+            Assert.AreEqual(HexMath.DefineHex(endTripos, _map.TriangleHeight, _map.HexEdgeLength), endpoints.end.HexCoord, "end tripos is not in end hex");
 
             var request = new HexPathSearchRequest(
                 startTripos,

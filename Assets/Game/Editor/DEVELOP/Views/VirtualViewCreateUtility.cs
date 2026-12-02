@@ -1,20 +1,16 @@
-using UnityEngine;
-using TriInspector;
-using VContainer;
-using Unity.Mathematics;
-using ZE.MechBattle.Ecs;
-using System;
 using Scellecs.Morpeh;
 using System.Collections.Generic;
+using TriInspector;
+using UnityEngine;
+using VContainer;
+using ZE.MechBattle.Ecs;
 using ZE.MechBattle.Views;
 
 namespace ZE.MechBattle.Develop
 {
     public class VirtualViewCreateUtility : MonoBehaviour
     {
-
         [SerializeField] private VirtualViewSetupData _config;
-        [SerializeField] private float _visibilityLimit = 0f;
         private bool _isInjected = false;
         private VirtualViewApplier _virtualViewApplier;
         private TransformAspectHandler _transformAspectHandler;

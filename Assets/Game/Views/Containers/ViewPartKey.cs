@@ -36,11 +36,17 @@ namespace ZE.MechBattle
 
         private static int SideToIndex(bool isRight) => isRight ? RIGHT_INDEX : LEFT_INDEX;
 
-        public override string ToString() => $"{Type} : {Index}";
+        public override readonly string ToString() => $"{Type} : {Index}";
 
         public readonly bool Equals(ViewPartKey other) => other.Type == Type && other.Index == Index;
+        public override readonly bool Equals(object obj) => obj is ViewPartKey other && Equals(other);
+
+        public override readonly int GetHashCode() => HashCode.Combine(Type, Index);
 
         public static bool operator ==(ViewPartKey A, ViewPartKey B) => A.Equals(B);
         public static bool operator !=(ViewPartKey A, ViewPartKey B) => !A.Equals(B);
+
+
+        
     }
 }

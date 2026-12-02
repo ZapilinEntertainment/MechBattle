@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
@@ -7,6 +8,7 @@ using ZE.UiService;
 
 namespace ZE.MechBattle
 {
+    [Serializable]
     public class UIFeatureModule : IFeatureModule, IAppFeatureScopeInstaller, ISessionAsyncResourceLoader, IAsyncWindowLoader
     {
         public void AppScopeInstall(IContainerBuilder builder)

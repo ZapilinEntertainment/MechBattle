@@ -18,7 +18,7 @@ namespace ZE.MechBattle.Views
         public bool Equals(DrawInstanceGroupKey other)
    => MaterialId == other.MaterialId && MeshId == other.MeshId && SubmeshIndex == other.SubmeshIndex;
 
-        public override bool Equals(object? obj)
+        public override bool Equals(object obj)
             => obj is DrawInstanceGroupKey other && Equals(other);
 
         public override int GetHashCode()

@@ -1,9 +1,11 @@
 using VContainer;
 using ZE.MechBattle.Ecs;
 using ZE.MechBattle.Damage;
+using System;
 
 namespace ZE.MechBattle
 {
+    [Serializable]
     public class DamageFeatureModule : EcsFeatureModule<DamageSystemsInstallQueue>
     {
         protected override DamageSystemsInstallQueue CreateQueue() => new();

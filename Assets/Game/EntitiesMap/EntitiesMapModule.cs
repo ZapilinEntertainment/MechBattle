@@ -1,7 +1,9 @@
+using System;
 using VContainer;
 
 namespace ZE.MechBattle.Navigation.Ecs
 {
+    [Serializable]
     public class EntitiesMapModule : IFeatureModule, ISceneFeatureScopeInstaller
     {
         public void SceneScopeInstall(IContainerBuilder builder)
