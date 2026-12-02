@@ -19,11 +19,13 @@ namespace ZE.MechBattle
         void ISceneFeatureScopeInstaller.SceneScopeInstall(IContainerBuilder builder)
         {
             base.SceneScopeInstall(builder);
-            builder.Register<ColliderOwnityApplier>(Lifetime.Scoped);
-            builder.Register<CollidersTable>(Lifetime.Scoped);            
-            builder.Register<ViewPartConnectionsList>(Lifetime.Scoped);
-            builder.Register<CollidersFactory>(Lifetime.Scoped);
-            builder.Register<ColliderAddRequestsFactory>(Lifetime.Scoped);
+            builder.Register<ColliderOwnityApplier>(Lifetime.Singleton);
+            builder.Register<CollidersTable>(Lifetime.Singleton);            
+            builder.Register<ViewPartConnectionsList>(Lifetime.Singleton);
+            builder.Register<CollidersFactory>(Lifetime.Singleton);
+            builder.Register<ColliderAddRequestsFactory>(Lifetime.Singleton);
+
+            builder.Register<IUnitFeatureApplier, UnitColliderApplier>(Lifetime.Singleton);
         }
     }
 }

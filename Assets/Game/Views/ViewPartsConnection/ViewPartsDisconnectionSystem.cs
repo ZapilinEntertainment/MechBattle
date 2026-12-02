@@ -11,14 +11,12 @@ namespace ZE.MechBattle.Ecs {
         public World World { get; set;}
         private Filter _filter;
         private Stash<ViewContainerComponent> _viewContainers;
-        private readonly IViewContainersManager _viewContainersPool;
-        private readonly ViewPartConnectionsList _connectionsList;
+        private readonly IViewContainerHandler _viewContainersHandler;
 
         [Inject]
-        public ViewPartsDisconnectionSystem(IViewContainersManager viewContainersPool, ViewPartConnectionsList connectionsList)
+        public ViewPartsDisconnectionSystem(IViewContainerHandler viewContainerHandler)
         {
-            _viewContainersPool = viewContainersPool;
-            _connectionsList = connectionsList;
+            _viewContainersHandler = viewContainerHandler;
         }
 
         public void OnAwake() 
@@ -37,11 +35,7 @@ namespace ZE.MechBattle.Ecs {
             foreach (var entity in _filter)
             {
                 var viewContainerId = _viewContainers.Get(entity).Id;
-                if (!_viewContainersPool.TryGetContainer(viewContainerId, out var viewContainer)
-                    || viewContainer is not IViewConnectionsPoint viewConnectionsPoint)
-                    continue;
-
-                _connectionsList.DisconnectAll(viewConnectionsPoint);
+                _viewContainersHandler.DisconnectAllViews(entity, viewContainerId);
             }
         }
 

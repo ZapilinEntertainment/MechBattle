@@ -1,6 +1,7 @@
 using Scellecs.Morpeh;
 using System;
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 using ZE.MechBattle.Ecs;
 namespace ZE.MechBattle.Views
@@ -38,12 +39,12 @@ namespace ZE.MechBattle.Views
             return specifiedViewContainerHandler.TryGetViewPart(viewContainer, viewPartKey, out viewPart);
         }
 
-        public void AddViewToContainer(Entity viewEntity, IView view, int containerId, bool doFinalCheck)
+        public void AddViewIntoContainer(Entity viewEntity, IView view, int containerId, bool doFinalCheck)
         {
             if (!TryGetSpecifiedHandler(containerId, out var viewContainer, out var specifiedViewContainerHandler))
                 return;
 
-            specifiedViewContainerHandler.AddViewToContainer(new()
+            specifiedViewContainerHandler.AddViewIntoContainer(new()
             {
                 ViewEntity = viewEntity,
                 View = view,
@@ -133,6 +134,22 @@ namespace ZE.MechBattle.Views
                 return;
 
             specifiedViewContainerHandler.OnFinalViewApplied(entity, viewContainer);
+        }
+
+        public void ConnectViewToContainer(Entity entity, int containerId, IConnectableViewPart viewPart, float3 localPos, quaternion localRot)
+        {
+            if (!TryGetSpecifiedHandler(containerId, out var viewContainer, out var specifiedViewContainerHandler))
+                return;
+
+            specifiedViewContainerHandler.ConnectViewToContainer(entity, viewContainer, viewPart, localPos, localRot);
+        }
+
+        public void DisconnectAllViews(Entity entity, int containerId)
+        {
+            if (!TryGetSpecifiedHandler(containerId, out var viewContainer, out var specifiedViewContainerHandler))
+                return;
+
+            specifiedViewContainerHandler.DisconnectAllViews(entity, viewContainer);
         }
     }
 }

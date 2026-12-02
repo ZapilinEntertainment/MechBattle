@@ -15,7 +15,7 @@ namespace ZE.MechBattle
         {
             base.SceneScopeInstall(builder);
             builder.Register<FinalViewFunctionalApplier>(Lifetime.Singleton);         
-            builder.Register<ViewPartsConnectionHandler>(Lifetime.Singleton);
+            builder.Register<ViewPartsConnectionApplier>(Lifetime.Singleton);
 
             // abstract view creation
 

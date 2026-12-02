@@ -1,32 +1,51 @@
+using Scellecs.Morpeh;
 using System.Collections.Generic;
 
 namespace ZE.MechBattle
 {
     public class ViewPartConnectionsList
     {
-        private readonly Dictionary<IViewConnectionsPoint, List<IConnectableViewPart>> _connectionsList = new();
+        private readonly Dictionary<IViewConnectionsPoint, List<IConnectableViewPart>> _pointConnections = new(16);
+        private readonly Dictionary<int, IConnectableViewPart> _registrationConnections = new();
+        private int _nextId = 1;
 
 
-        public void OnConnected(IViewConnectionsPoint point, IConnectableViewPart part)
+        public void RegisterConnection(IViewConnectionsPoint point, IConnectableViewPart part)
         {
-            if (!_connectionsList.TryGetValue(point, out var pointConnectionsList))
+            if (!_pointConnections.TryGetValue(point, out var pointConnectionsList))
             {
                 pointConnectionsList = new();
-                _connectionsList.Add(point, pointConnectionsList);
+                _pointConnections.Add(point, pointConnectionsList);
             }
             pointConnectionsList.Add(part);
         }
 
-        public void DisconnectAll(IViewConnectionsPoint point)
+        public int RegisterConnection(IConnectableViewPart connectable)
         {
-            if (!_connectionsList.TryGetValue(point, out var pointConnectionsList))
+            var id = _nextId++;
+            _registrationConnections.Add(id, connectable);
+            return id;
+        }
+
+        public void DisconnectAllAndRemove(IViewConnectionsPoint point)
+        {
+            if (!_pointConnections.TryGetValue(point, out var pointConnectionsList))
                 return;
 
             foreach (var connectedPart in pointConnectionsList)
             {
                 connectedPart.OnDisconnected();
             }
-            _connectionsList.Remove(point);
+            _pointConnections.Remove(point);
+        }
+
+        public void DisconnectAndRemove(int registrationKey)
+        {
+            if (!_registrationConnections.TryGetValue(registrationKey, out var connectable))
+                return;
+
+            connectable.OnDisconnected();
+            _registrationConnections.Remove(registrationKey);
         }
     
     }

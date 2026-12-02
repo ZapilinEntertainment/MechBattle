@@ -1,4 +1,5 @@
 using Scellecs.Morpeh;
+using Unity.Mathematics;
 using UnityEngine;
 using VContainer;
 using ZE.MechBattle.Ecs;
@@ -30,7 +31,7 @@ namespace ZE.MechBattle
             _viewContainers = world.GetStash<ViewContainerComponent>();
         }
 
-        public void AddViewToContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
+        public void AddViewIntoContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
         {
             throw new System.NotImplementedException();
         }
@@ -83,6 +84,16 @@ namespace ZE.MechBattle
         public void OnFinalViewApplied(Entity entity, IViewContainer view)
         {
             _finalViewFunctionalApplier.CheckMonoViewAndApply(entity, view as IMonoView);
+        }
+
+        public void ConnectViewToContainer(Entity entity, IViewContainer container, IConnectableViewPart viewPart, float3 localPos, quaternion localRot)
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public void DisconnectAllViews(Entity entity, IViewContainer container)
+        {
+            throw new System.NotImplementedException();
         }
     }
 }
