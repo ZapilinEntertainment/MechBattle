@@ -1,5 +1,4 @@
 using Scellecs.Morpeh;
-using System;
 using System.Collections.Generic;
 using Unity.Mathematics;
 using VContainer;
@@ -9,10 +8,9 @@ using ZE.MechBattle.Units.Squads;
 
 namespace ZE.MechBattle
 {
-    public class SquadHandler : IDisposable
+    // updated to hex triangles enumerator with GoogleAI
+    public class SquadHandler
     {
-        private FlattenedHexCoordsConverter _coordsConverter;
-
         private readonly TransformAspectHandler _transformAspectHandler;
         private readonly Stash<SquadUpdateRequiredTag> _changedTags;
         private readonly Stash<SquadMemberComponent> _squadMembers;
@@ -22,11 +20,10 @@ namespace ZE.MechBattle
 
         private readonly SquadMembersIterator _squadMembersIterator;
         private readonly MoveTargetApplier _moveTargetApplier;
-        private readonly INavigationMap _navigationMap;      
-        private readonly IDisposable _disposable;
+        private readonly INavigationMap _navigationMap;
 
         [Inject]
-        public SquadHandler(World world,  TransformAspectHandler transformAspectHandler, INavigationMap navigationMap, MoveTargetApplier moveTargetApplier)
+        public SquadHandler(World world, TransformAspectHandler transformAspectHandler, INavigationMap navigationMap, MoveTargetApplier moveTargetApplier)
         {
             _transformAspectHandler = transformAspectHandler;
             _navigationMap = navigationMap;
@@ -41,11 +38,9 @@ namespace ZE.MechBattle
             _squadMembersIterator = new(membersFilter, _squadMembers, _squadComponents);
 
             _squadsFilter = world.Filter.With<SquadComponent>().Build();
-
-            _disposable = FlattenedHexCoordsConverter.CreateCoordsConverter(Unity.Collections.Allocator.Persistent, default, _navigationMap.Settings, out _coordsConverter);
         }
 
-        public IEnumerable<(Entity memberEntity, int memberIndex)> GetNextSquadMember(Entity squadEntity) => 
+        public IEnumerable<(Entity memberEntity, int memberIndex)> GetNextSquadMember(Entity squadEntity) =>
             _squadMembersIterator.GetNextSquadMember(squadEntity);
 
         public IEnumerable<Entity> GetNextSquad()
@@ -69,16 +64,25 @@ namespace ZE.MechBattle
         public bool RecalculateMembersPositions(Entity entity, float3 worldPos, IntTriangularPos tripos)
         {
             var virtualHexCenter = GetClosestVertexTriposCommand.Execute(worldPos, _navigationMap.TriangleHeight, tripos);
-            _coordsConverter = _coordsConverter.ChangeHexCenter(virtualHexCenter);
-
             var elementsCount = _squadComponents.Get(entity).MembersCount;
             var minHexRadius = HexMath.GetMinHexRadius(elementsCount);
 
+            var hexEnumerator = new HexTrianglesEnumerator(virtualHexCenter, minHexRadius);
+            var currentEnumIndex = -1;
+
             var membersCount = 0;
             var positionsMatch = 0;
+
             foreach (var (memberEntity, memberIndex) in GetNextSquadMember(entity))
             {
                 membersCount++;
+
+                // Прокручиваем энумератор до нужного memberIndex (на случай, если прошлый юнит уже на месте)
+                while (currentEnumIndex < memberIndex && hexEnumerator.MoveNext())
+                {
+                    currentEnumIndex++;
+                }
+
                 var currentTripos = _triangularPositions.Get(memberEntity, out var haveTripos).Value;
                 if (haveTripos)
                 {
@@ -88,15 +92,12 @@ namespace ZE.MechBattle
                         positionsMatch++;
                         continue;
                     }
-                }               
+                }
 
-                var targetTripos = _coordsConverter.IndexToTriangular(memberIndex);
-                _moveTargetApplier.SetMoveTarget(memberEntity, targetTripos);
+                _moveTargetApplier.SetMoveTarget(memberEntity, hexEnumerator.Current);
             }
 
             return membersCount == positionsMatch;
         }
-
-        public void Dispose() => _disposable.Dispose();
     }
 }
