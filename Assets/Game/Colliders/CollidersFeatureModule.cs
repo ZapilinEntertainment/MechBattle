@@ -3,6 +3,7 @@ using VContainer.Unity;
 using ZE.MechBattle.Ecs;
 using ZE.MechBattle.Colliders;
 using System;
+using UnityEngine;
 
 namespace ZE.MechBattle
 {
@@ -13,7 +14,8 @@ namespace ZE.MechBattle
 
         void IAppFeatureScopeInstaller.AppScopeInstall(IContainerBuilder builder)
         {
-            builder.RegisterComponentOnNewGameObject<CollidersPool>(Lifetime.Singleton);
+            var colliderPool = new GameObject().AddComponent<CollidersPool>();
+            builder.RegisterInstance<ICollidersManager>(colliderPool);
         }
 
         void ISceneFeatureScopeInstaller.SceneScopeInstall(IContainerBuilder builder)

@@ -54,7 +54,7 @@ namespace ZE.MechBattle
             foreach (var entity in filter)
             {
                 var viewContainer = viewContainerStash.Get(entity);
-                viewContainersList.Release(viewContainer.Id);
+                viewContainersList.ReleaseById(viewContainer.Id);
             }
         }
 

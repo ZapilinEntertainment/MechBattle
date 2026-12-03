@@ -32,10 +32,12 @@ namespace ZE.MechBattle
             }
         }
 
-        public void ApplyOwnity(Entity entity, ISingleColliderView view)
+        public int ApplyOwnity(Entity entity, ISingleColliderView view)
         {
-            _collidersTable.RegisterCollider(entity, view.ColliderInstanceId);
+            var tableRegistrationKey = view.ColliderInstanceId;
+            _collidersTable.RegisterCollider(entity, tableRegistrationKey);
             AddOwnerTag(entity);
+            return tableRegistrationKey;
         }
 
         public void ApplyOwnity(Entity entity, IMultiColliderView view)

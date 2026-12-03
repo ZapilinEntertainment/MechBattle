@@ -1,3 +1,4 @@
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace ZE.MechBattle
@@ -6,6 +7,8 @@ namespace ZE.MechBattle
     {
         public readonly Camera Camera;
         public readonly Transform Transform;
+        public float3 CameraPosition => Transform.position;
+
         private readonly CameraSettings _cameraSettings;
         
         public CameraController(Camera camera, CameraSettings cameraSettings)

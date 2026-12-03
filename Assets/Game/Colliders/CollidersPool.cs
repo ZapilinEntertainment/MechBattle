@@ -1,15 +1,17 @@
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Pool;
+using VContainer;
 using ZE.Utils;
 
 namespace ZE.MechBattle
 {
-    public class CollidersPool : DisposableGameObject
+    public class CollidersPool : DisposableGameObject, ICollidersManager
     {
         public interface IPoolingCollider : IConnectableViewPart, ISingleColliderView, IPoolableObject, IMonoView
         {
             void SetupColliderInfo(ColliderSetupInfo info);
+            void SwitchActivity(bool isActive);
         }
 
         private class SpherePoolingCollider : PoolingCollider<SphereCollider>
@@ -62,6 +64,7 @@ namespace ZE.MechBattle
                 _collider = collider;
                 _transform = _collider.transform;
                 _colliderInstanceId = _collider.GetInstanceID();
+                _collider.enabled = false;
             }
 
             public abstract void SetupColliderInfo(ColliderSetupInfo info);
@@ -70,7 +73,8 @@ namespace ZE.MechBattle
 
             public void AssignReleaser(IPoolElementReleaser<PoolingCollider<T>> releaser) { }
 
-            public void OnGet() => _collider.enabled = true;
+            // disabled by default
+            public void OnGet() { }
 
             public void OnRelease() => _collider.enabled = false;
 
@@ -79,6 +83,8 @@ namespace ZE.MechBattle
             protected abstract void Release();
 
             public void SetParent(Transform parent) => _transform.parent = parent;
+
+            public void SwitchActivity(bool isActive) => _collider.enabled = isActive;
         }
 
 
@@ -87,6 +93,8 @@ namespace ZE.MechBattle
         private Transform _poolHost;
         private PoolElementReleaser<BoxPoolingCollider> _boxReleaser;
         private PoolElementReleaser<SpherePoolingCollider> _sphereReleaser;
+
+        private readonly RegistrationList<IPoolingCollider> _registrationList = new();
 
         public void Awake()
         {
@@ -109,13 +117,6 @@ namespace ZE.MechBattle
 
             _boxReleaser = new(_boxCollidersPool);
             _sphereReleaser = new(_sphereCollidersPool);
-        }
-
-        public IPoolingCollider Get(ColliderSetupInfo setupInfo)
-        {
-            IPoolingCollider collider = setupInfo.ColliderType == ColliderType.Box ? _boxCollidersPool.Get() : _sphereCollidersPool.Get();
-            collider.SetupColliderInfo(setupInfo);
-            return collider;
         }
 
         private BoxPoolingCollider CreateBoxCollider() => new(i_CreateColliderHost<BoxCollider>(), _boxReleaser);
@@ -144,5 +145,24 @@ namespace ZE.MechBattle
             _sphereCollidersPool.Dispose();
             base.OnDisposed();           
         }
+
+      
+
+        #region ICollidersManager
+        public (int registrationKey, IPoolingCollider collider) Get(ColliderSetupInfo setupInfo)
+        {
+            IPoolingCollider collider = setupInfo.ColliderType == ColliderType.Box ? _boxCollidersPool.Get() : _sphereCollidersPool.Get();
+            collider.SetupColliderInfo(setupInfo);
+            var id = _registrationList.RegisterElement(collider);
+            return (id, collider);
+        }
+
+        public void ReleaseById(int registrationKey)
+        {
+            _registrationList.ReleaseById(registrationKey);
+        }
+
+        public bool TryGetCollider(int id, out IPoolingCollider collider) => _registrationList.TryGetElement(id, out collider);
+        #endregion
     }
 }

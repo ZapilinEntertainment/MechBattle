@@ -49,6 +49,7 @@ MonoBehaviour:
             x: 2
             y: 2
             z: 4.5
+          ActivityRadius: 500
     - rid: 2151671185847091272
       type: {class: UnitCaptureConfig, ns: ZE.MechBattle, asm: MechBattle}
       data:

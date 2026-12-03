@@ -1,6 +1,7 @@
 using VContainer;
 using Scellecs.Morpeh;
 using ZE.MechBattle.Ecs;
+using ZE.MechBattle.Navigation;
 
 namespace ZE.MechBattle.Colliders
 {
@@ -11,42 +12,67 @@ namespace ZE.MechBattle.Colliders
 
     public class CollidersFactory
     {
-        private readonly CollidersPool _collidersPool;
+        private readonly ICollidersManager _collidersPool;
+        private readonly World _world;
         private readonly ColliderOwnityApplier _colliderOwnityApplier;
-        private readonly IViewContainerHandler _viewContainersHandler;
+        private readonly TransformAspectHandler _transformAspectHandler;
+        private readonly ViewSynchronizationApplier _viewSynchronizationApplier;
+
         private readonly Stash<ViewContainerComponent> _viewContainers;
+        private readonly Stash<ParentEntityComponent> _parents;
+        private readonly Stash<ColliderRegistrationComponent> _colliders;
+        private readonly Stash<ColliderActivityRangeComponent> _activityRanges;
+        private readonly Stash<ColliderActivityStatusComponent> _activityStatuses;
        
    
 
         [Inject]
         public CollidersFactory(
-            CollidersPool collidersPool,             
+            ICollidersManager collidersPool,           
             ColliderOwnityApplier colliderOwnityApplier,
-            IViewContainerHandler viewContainersHandler,
-            World world)
+            World world,
+            TransformAspectHandler transformAspectHandler,
+            ViewSynchronizationApplier viewSynchronizationApplier)
         {
-            _collidersPool = collidersPool;            
+            _collidersPool = collidersPool;
             _colliderOwnityApplier = colliderOwnityApplier;
-            _viewContainersHandler = viewContainersHandler;
+            _world = world;
+            _transformAspectHandler = transformAspectHandler;
+            _viewSynchronizationApplier = viewSynchronizationApplier;
 
             _viewContainers = world.GetStash<ViewContainerComponent>();
+            _parents = world.GetStash<ParentEntityComponent>();
+            _colliders = world.GetStash<ColliderRegistrationComponent>();
+            _activityRanges = world.GetStash<ColliderActivityRangeComponent>();
+            _activityStatuses = world.GetStash<ColliderActivityStatusComponent>();
         }
 
         public void BuildCollider(Entity ownerEntity, Entity hostEntity, ColliderSetupInfo setupInfo)
         {
-            var collider = _collidersPool.Get(setupInfo);
+            var data = _collidersPool.Get(setupInfo);
 
-            var containerComponent = _viewContainers.Get(hostEntity, out var haveViewContainer);
-            if (haveViewContainer)
+            var colliderEntity = _world.CreateEntity();
+            _parents.Set(colliderEntity, new(hostEntity));
+            _transformAspectHandler.InitializePositionAndRotationComponents(colliderEntity);
+            _transformAspectHandler.SetLocalTransform(colliderEntity, setupInfo.LocalPosition, setupInfo.LocalRotation);
+
+            _viewSynchronizationApplier.Apply(colliderEntity, data.collider, applyViewPosition: false, finalViewApplicationRequired: false);
+            SyncComponentsCommand.Execute(colliderEntity, hostEntity, _viewContainers);
+
+            var tableRegistrationKey = _colliderOwnityApplier.ApplyOwnity(ownerEntity, data.collider);
+            _colliders.Add(colliderEntity, new(data.registrationKey, tableRegistrationKey));
+            if (setupInfo.ActivityRadius > 0f && setupInfo.ActivityRadius < GameConstants.MAX_COLLIDER_DISABLE_DISTANCE)
             {
-                _viewContainersHandler.ConnectViewToContainer(hostEntity, containerComponent.Id, collider, setupInfo.LocalPosition, setupInfo.LocalRotation);
-                _colliderOwnityApplier.ApplyOwnity(ownerEntity, collider);
+                _activityRanges.Add(colliderEntity, new(setupInfo.ActivityRadius));
+                _activityStatuses.Add(colliderEntity, new() { CurrentActivity = false, NextActivity = false });
             }
             else
             {
-                throw new System.NotImplementedException();
-            }           
+                var hostPoint = _transformAspectHandler.GetPoint(hostEntity);
+                data.collider.Transform.SetPositionAndRotation(hostPoint.pos, hostPoint.rot);
+                data.collider.SwitchActivity(true);
+            }
+                
         }
-    
     }
 }

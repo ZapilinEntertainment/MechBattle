@@ -12,5 +12,9 @@ namespace ZE.MechBattle
         public static readonly PlayerKey LOCAL_PLAYER_KEY = new(1);
 
         public const int SQUAD_GUARD_RADIUS = 1; // in hexes
+
+        public const float SPHERE_COLLIDER_DISABLE_DISTANCE_CF = 250f;
+        public const float BOX_COLLIDER_DISABLE_DISTANCE_CF = 0.806f * SPHERE_COLLIDER_DISABLE_DISTANCE_CF;
+        public const float MAX_COLLIDER_DISABLE_DISTANCE = 5000f;
     }
 }
