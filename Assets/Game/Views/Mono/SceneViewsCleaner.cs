@@ -25,7 +25,7 @@ namespace ZE.MechBattle
             foreach (var entity in _filter)
             {
                 var containerId = _containerComponents.Get(entity).Id;
-                _viewContainersManager.Release(containerId);
+                _viewContainersManager.ReleaseById(containerId);
             }
             _containerComponents.RemoveAll();
         }

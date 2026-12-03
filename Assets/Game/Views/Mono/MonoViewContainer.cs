@@ -12,7 +12,7 @@ namespace ZE.MechBattle.Views
     // - per-frame instancing can be limited
     // - no exceptions with no-view entity
     // - when visible view loads, it will be correctly synchronised to all entity components
-    public class MonoViewContainer : SimpleView, IViewContainer, IViewConnectionsPoint, IPoolableObject<MonoViewContainer>
+    public class MonoViewContainer : SimpleView, IViewContainer, IPoolableObject<MonoViewContainer>
     {
         public IMonoView ContainedView { get; private set; }
         [ShowInInspector] private MonoBehaviour ViewAsMono => ContainedView as MonoBehaviour;

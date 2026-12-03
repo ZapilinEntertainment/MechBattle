@@ -15,7 +15,6 @@ namespace ZE.MechBattle
         {
             base.SceneScopeInstall(builder);
             builder.Register<FinalViewFunctionalApplier>(Lifetime.Singleton);         
-            builder.Register<ViewPartsConnectionHandler>(Lifetime.Singleton);
 
             // abstract view creation
 
@@ -54,7 +53,7 @@ namespace ZE.MechBattle
             foreach (var entity in filter)
             {
                 var viewContainer = viewContainerStash.Get(entity);
-                viewContainersList.Release(viewContainer.Id);
+                viewContainersList.ReleaseById(viewContainer.Id);
             }
         }
 

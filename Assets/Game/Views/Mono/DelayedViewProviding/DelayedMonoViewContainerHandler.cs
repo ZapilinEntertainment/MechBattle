@@ -40,7 +40,7 @@ namespace ZE.MechBattle.Views
             return false;
         }
 
-        public void AddViewToContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
+        public void AddViewIntoContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
         {
             var monoView = protocol.View as IMonoView;
             var monoContainer = protocol.ViewContainer as MonoViewContainer;

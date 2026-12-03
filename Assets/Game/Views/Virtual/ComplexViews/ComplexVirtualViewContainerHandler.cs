@@ -1,4 +1,5 @@
 using Scellecs.Morpeh;
+using Unity.Mathematics;
 using UnityEngine;
 using VContainer;
 using ZE.MechBattle.Ecs;
@@ -7,15 +8,20 @@ namespace ZE.MechBattle.Views
 {
     public class ComplexVirtualViewContainerHandler : ISpecifiedViewContainerHandler
     {
-        public ViewMode ViewMode => ViewMode.ComplexVirtual;
-        private readonly ComplexVirtualViewApplier _viewApplier;
+        public ViewMode ViewMode => ViewMode.ComplexVirtual;        
         private readonly Stash<ViewPartKeyComponent> _viewPartKeys;
         private readonly Stash<VirtualViewComponent> _virtualViews;
         private readonly Stash<ParentEntityComponent> _parents;
         private readonly Stash<FactionColorApplicableTag> _colorTags;
         private readonly Stash<PlayerAffinityChangedTag> _playerAffinityChangedTags;
+        private readonly Stash<ViewContainerComponent> _viewContainers;
+
+        private readonly ComplexVirtualViewApplier _viewApplier;
         private readonly ColouredMaterialsDepot _colouredMaterialsDepot;
         private readonly FinalViewFunctionalApplier _finalViewFunctionalApplier;
+        private readonly ViewSynchronizationApplier _viewSyncApplier;
+        private readonly TransformAspectHandler _transformAspectHandler;
+        private readonly World _world;
 
         [Inject]
         public ComplexVirtualViewContainerHandler(
@@ -23,20 +29,26 @@ namespace ZE.MechBattle.Views
             World world,
             MaterialsDepot materialsDepot,
             ColouredMaterialsDepot colouredMaterialsDepot,
-            FinalViewFunctionalApplier finalViewFunctionalApplier)
+            FinalViewFunctionalApplier finalViewFunctionalApplier,
+            TransformAspectHandler transformAspectHandler,
+            ViewSynchronizationApplier viewSynchronizationApplier)
         {
             _viewApplier = virtualViewApplier;
             _colouredMaterialsDepot = colouredMaterialsDepot;
             _finalViewFunctionalApplier = finalViewFunctionalApplier;
+            _world = world;
+            _transformAspectHandler = transformAspectHandler;
+            _viewSyncApplier = viewSynchronizationApplier;
 
-            _viewPartKeys = world.GetStash<ViewPartKeyComponent>();
-            _virtualViews = world.GetStash<VirtualViewComponent>();
-            _parents = world.GetStash<ParentEntityComponent>();
-            _colorTags = world.GetStash<FactionColorApplicableTag>();
-            _playerAffinityChangedTags = world.GetStash<PlayerAffinityChangedTag>();
+            _viewPartKeys = _world.GetStash<ViewPartKeyComponent>();
+            _virtualViews = _world.GetStash<VirtualViewComponent>();
+            _parents = _world.GetStash<ParentEntityComponent>();
+            _colorTags = _world.GetStash<FactionColorApplicableTag>();
+            _viewContainers = _world.GetStash<ViewContainerComponent>();
+            _playerAffinityChangedTags = _world.GetStash<PlayerAffinityChangedTag>();
         }
 
-        public void AddViewToContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
+        public void AddViewIntoContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
         {
             var virtualView = protocol.View as VirtualView;
             _viewApplier.AddPartView(protocol.ViewEntity, ViewPartKey.Undefined, virtualView.ViewData, protocol.LocalPos, protocol.LocalRot, protocol.ViewContainer as VirtualViewContainer);

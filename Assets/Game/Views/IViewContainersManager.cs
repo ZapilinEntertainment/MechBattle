@@ -8,7 +8,7 @@ namespace ZE.MechBattle
         (MonoViewContainer container, int id) GetMonoContainer();
         (VirtualViewContainer container, int id) GetVirtualContainer();
         bool TryGetContainer(int id, out IViewContainer container);
-        void Release(int id);
+        void ReleaseById(int id);
 
         int RegisterOneShotContainer(IViewContainer viewContainer);
     }

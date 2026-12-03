@@ -1,13 +1,10 @@
-using System.Collections.Generic;
 using VContainer;
+using ZE.Utils;
 
 namespace ZE.MechBattle.Views
 {
-    public class ViewContainersManager : IViewContainersManager
+    public class ViewContainersManager : RegistrationList<IViewContainer>, IViewContainersManager
     {
-        private int _nextId = 1;       
-        // both pooled and non-pooled
-        private readonly Dictionary<int, IViewContainer> _activeContainers = new();
         private readonly MonoViewContainersFactory _monoContainersFactory;
         private readonly VirtualViewContainersFactory _virtualContainersFactory;
 
@@ -26,30 +23,22 @@ namespace ZE.MechBattle.Views
             if (container.transform.childCount != 0)
                 UnityEngine.Debug.LogError("non-cleared mono container");
 
-            var id = RegisterContainer(container);
+            var id = RegisterElement(container);
             return (container, id);
         }
 
         public (VirtualViewContainer container, int id) GetVirtualContainer()
         {
             var container = _virtualContainersFactory.Get();
-            var id = RegisterContainer(container);
+            var id = RegisterElement(container);
             return (container, id);
         }
 
-        public void Release(int id)
-        {
-            if (!_activeContainers.TryGetValue(id, out var viewContainer))
-                return;
-
-            _activeContainers.Remove(id);
-            // note: if container is poolable, it will return to pool by itself
-            viewContainer.Dispose();
-        }
+        public int RegisterOneShotContainer(IViewContainer viewContainer) => RegisterElement(viewContainer);
 
         bool IViewContainersManager.TryGetContainer(int id, out IViewContainer container)
         {
-            if (TryGetContainer(id, out var rawContainer))
+            if (TryGetElement(id, out var rawContainer))
             {
                 container = rawContainer;
                 return true;
@@ -57,16 +46,6 @@ namespace ZE.MechBattle.Views
             container = null;
             return false;
         }
-        public bool TryGetContainer(int id, out IViewContainer container) => _activeContainers.TryGetValue(id, out container);
 
-        // for disposable (non-pooled) containers, ex.: buildings
-        public int RegisterOneShotContainer(IViewContainer viewContainer) => RegisterContainer(viewContainer);
-
-        private int RegisterContainer(IViewContainer viewContainer)
-        {
-            var id = _nextId++;
-            _activeContainers.Add(id, viewContainer);
-            return id;
-        }
     }
 }

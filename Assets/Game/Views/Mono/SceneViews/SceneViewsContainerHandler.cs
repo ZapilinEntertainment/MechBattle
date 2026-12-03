@@ -1,4 +1,5 @@
 using Scellecs.Morpeh;
+using Unity.Mathematics;
 using UnityEngine;
 using VContainer;
 using ZE.MechBattle.Ecs;
@@ -30,7 +31,7 @@ namespace ZE.MechBattle
             _viewContainers = world.GetStash<ViewContainerComponent>();
         }
 
-        public void AddViewToContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
+        public void AddViewIntoContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
         {
             throw new System.NotImplementedException();
         }

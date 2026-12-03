@@ -1,4 +1,5 @@
 using Scellecs.Morpeh;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace ZE.MechBattle.Views
@@ -10,7 +11,7 @@ namespace ZE.MechBattle.Views
         // todo: atm single virtual views have no containers, and no regular functional
         // it should be changed if any need appears
 
-        public void AddViewToContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
+        public void AddViewIntoContainer(ISpecifiedViewContainerHandler.ViewAdditionProtocol protocol)
         {
             throw new System.NotImplementedException();
         }

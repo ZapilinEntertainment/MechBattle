@@ -6,7 +6,7 @@ namespace ZE.MechBattle
     public interface IUnitFeatureApplier
     {
         void ApplyUnitFeature(Entity entity, IUnitConfig config);
-        bool TryCacheApplier(IUnitConfig config, out ICachedApplier position);
+        bool TryCacheApplier(IUnitConfig config, out ICachedApplier cachedApplier);
 
 
     }
@@ -25,6 +25,6 @@ namespace ZE.MechBattle
 
         public abstract void ApplyUnitFeature(Entity entity, T config);
 
-        public abstract bool TryCacheApplier(IUnitConfig config, out ICachedApplier position);
+        public abstract bool TryCacheApplier(IUnitConfig config, out ICachedApplier cachedApplier);
     }
 }

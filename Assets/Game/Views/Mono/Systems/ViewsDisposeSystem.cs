@@ -38,7 +38,7 @@ namespace ZE.MechBattle.Ecs {
                 if (!_viewContainersPool.TryGetContainer(containerId, out var viewContainer))
                     continue;
 
-                _viewContainersPool.Release(containerId);
+                _viewContainersPool.ReleaseById(containerId);
             }
         }
 
