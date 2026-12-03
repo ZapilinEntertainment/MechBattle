@@ -13,9 +13,6 @@ namespace ZE.MechBattle
         void RegisterOneShotViewContainer(Entity entity, IView view);
         bool TryGetView<T>(Entity entity, out T view) where T : class, IView;
         void OnFinalViewApplied(Entity entity, int containerId);
-
-        void ConnectViewToContainer(Entity entity, int containerId, IConnectableViewPart viewPart, float3 localPos, quaternion localRot);
-        void DisconnectAllViews(Entity entity, int containerId);
     }
 }
 
@@ -41,8 +38,5 @@ namespace ZE.MechBattle.Views
         void RegisterOneShotViewContainer(Entity entity, IViewContainer viewContainer);
         bool TryGetView<T>(Entity entity, IViewContainer viewContainer, out T view) where T : class,IView;
         void OnFinalViewApplied(Entity entity, IViewContainer view);
-
-        void ConnectViewToContainer(Entity entity, IViewContainer container, IConnectableViewPart viewPart, float3 localPos, quaternion localRot);
-        void DisconnectAllViews(Entity entity, IViewContainer container);
     }
 }

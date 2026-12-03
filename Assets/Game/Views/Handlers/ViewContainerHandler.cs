@@ -135,21 +135,5 @@ namespace ZE.MechBattle.Views
 
             specifiedViewContainerHandler.OnFinalViewApplied(entity, viewContainer);
         }
-
-        public void ConnectViewToContainer(Entity entity, int containerId, IConnectableViewPart viewPart, float3 localPos, quaternion localRot)
-        {
-            if (!TryGetSpecifiedHandler(containerId, out var viewContainer, out var specifiedViewContainerHandler))
-                return;
-
-            specifiedViewContainerHandler.ConnectViewToContainer(entity, viewContainer, viewPart, localPos, localRot);
-        }
-
-        public void DisconnectAllViews(Entity entity, int containerId)
-        {
-            if (!TryGetSpecifiedHandler(containerId, out var viewContainer, out var specifiedViewContainerHandler))
-                return;
-
-            specifiedViewContainerHandler.DisconnectAllViews(entity, viewContainer);
-        }
     }
 }

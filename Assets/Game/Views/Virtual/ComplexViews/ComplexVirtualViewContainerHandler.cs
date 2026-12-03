@@ -22,7 +22,6 @@ namespace ZE.MechBattle.Views
         private readonly ViewSynchronizationApplier _viewSyncApplier;
         private readonly TransformAspectHandler _transformAspectHandler;
         private readonly World _world;
-        private readonly ViewPartsConnectionApplier _viewPartConnectionApplier;
 
         [Inject]
         public ComplexVirtualViewContainerHandler(
@@ -32,8 +31,7 @@ namespace ZE.MechBattle.Views
             ColouredMaterialsDepot colouredMaterialsDepot,
             FinalViewFunctionalApplier finalViewFunctionalApplier,
             TransformAspectHandler transformAspectHandler,
-            ViewSynchronizationApplier viewSynchronizationApplier,
-            ViewPartsConnectionApplier viewPartsConnectionApplier)
+            ViewSynchronizationApplier viewSynchronizationApplier)
         {
             _viewApplier = virtualViewApplier;
             _colouredMaterialsDepot = colouredMaterialsDepot;
@@ -41,7 +39,6 @@ namespace ZE.MechBattle.Views
             _world = world;
             _transformAspectHandler = transformAspectHandler;
             _viewSyncApplier = viewSynchronizationApplier;
-            _viewPartConnectionApplier = viewPartsConnectionApplier;
 
             _viewPartKeys = _world.GetStash<ViewPartKeyComponent>();
             _virtualViews = _world.GetStash<VirtualViewComponent>();
@@ -128,31 +125,6 @@ namespace ZE.MechBattle.Views
                 _finalViewFunctionalApplier.CheckVirtualViewAndApply(entity, viewEntity);
             }
             _playerAffinityChangedTags.Set(entity);
-        }
-
-        public void ConnectViewToContainer(Entity parentEntity, IViewContainer container, IConnectableViewPart viewPart, float3 localPos, quaternion localRot)
-        {
-            if (viewPart is IMonoView monoView)
-            {
-                var connectionEntity = _world.CreateEntity();
-                _parents.Set(connectionEntity, new(parentEntity));
-                _transformAspectHandler.InitializePositionAndRotationComponents(connectionEntity);
-                _transformAspectHandler.SetLocalTransform(connectionEntity, localPos, localRot);
-                
-                _viewSyncApplier.Apply(connectionEntity, monoView, applyViewPosition: false, finalViewApplicationRequired: false);
-                _viewPartConnectionApplier.ConnectToEntity(connectionEntity, viewPart);
-                SyncComponentsCommand.Execute(connectionEntity, parentEntity, _viewContainers);
-            }
-            else
-            {
-                throw new System.NotImplementedException();
-            }
-            
-        }
-
-        public void DisconnectAllViews(Entity entity, IViewContainer container)
-        {
-            _viewPartConnectionApplier.DisconnectAllParts(entity);
         }
     }
 }

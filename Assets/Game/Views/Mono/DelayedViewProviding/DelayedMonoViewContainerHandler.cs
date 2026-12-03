@@ -1,5 +1,4 @@
 using Scellecs.Morpeh;
-using Unity.Mathematics;
 using UnityEngine;
 using VContainer;
 using ZE.MechBattle.Ecs;
@@ -12,7 +11,6 @@ namespace ZE.MechBattle.Views
         private readonly ViewSynchronizationApplier _viewSyncApplier;
         private readonly ColouredMaterialsDepot _colouredMaterialsDepot;
         private readonly FinalViewFunctionalApplier _finalViewFunctionalApplier;
-        private readonly ViewPartsConnectionApplier _viewPartsConnectionsApplier;
         private readonly Stash<FinalViewApplicationRequiredTag> _finalApplicationTags;
 
 
@@ -21,13 +19,11 @@ namespace ZE.MechBattle.Views
             ViewSynchronizationApplier viewSynchronizationApplier,
             ColouredMaterialsDepot colouredMaterialsDepot,
             FinalViewFunctionalApplier finalViewFunctionalApplier,
-            World world,
-            ViewPartsConnectionApplier viewPartsConnectionsApplier)
+            World world)
         {
             _viewSyncApplier = viewSynchronizationApplier;
             _colouredMaterialsDepot = colouredMaterialsDepot;
             _finalViewFunctionalApplier = finalViewFunctionalApplier;
-            _viewPartsConnectionsApplier = viewPartsConnectionsApplier;
 
             _finalApplicationTags = world.GetStash<FinalViewApplicationRequiredTag>();
         }
@@ -101,17 +97,6 @@ namespace ZE.MechBattle.Views
         public void OnFinalViewApplied(Entity entity, IViewContainer view)
         {
             _finalViewFunctionalApplier.CheckMonoViewAndApply(entity, (view as MonoViewContainer).ContainedView);
-        }
-
-        public void ConnectViewToContainer(Entity entity, IViewContainer container, IConnectableViewPart viewPart, float3 localPos, quaternion localRot)
-        {
-            var monoContainer = container as MonoViewContainer;
-            _viewPartsConnectionsApplier.ConnectToMonoContainer(monoContainer, viewPart, localPos, localRot, entity);
-        }
-
-        public void DisconnectAllViews(Entity entity, IViewContainer container)
-        {
-            _viewPartsConnectionsApplier.DisconnectAllParts(container as MonoViewContainer);
         }
     }
 }

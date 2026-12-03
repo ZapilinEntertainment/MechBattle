@@ -23,7 +23,6 @@ namespace ZE.MechBattle
             base.SceneScopeInstall(builder);
             builder.Register<ColliderOwnityApplier>(Lifetime.Singleton);
             builder.Register<CollidersTable>(Lifetime.Singleton);            
-            builder.Register<ViewPartConnectionsList>(Lifetime.Singleton);
             builder.Register<CollidersFactory>(Lifetime.Singleton);
             builder.Register<ColliderAddRequestsFactory>(Lifetime.Singleton);
 

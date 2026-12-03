@@ -85,15 +85,5 @@ namespace ZE.MechBattle
         {
             _finalViewFunctionalApplier.CheckMonoViewAndApply(entity, view as IMonoView);
         }
-
-        public void ConnectViewToContainer(Entity entity, IViewContainer container, IConnectableViewPart viewPart, float3 localPos, quaternion localRot)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        public void DisconnectAllViews(Entity entity, IViewContainer container)
-        {
-            throw new System.NotImplementedException();
-        }
     }
 }

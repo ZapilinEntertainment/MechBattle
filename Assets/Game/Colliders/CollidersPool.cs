@@ -8,7 +8,7 @@ namespace ZE.MechBattle
 {
     public class CollidersPool : DisposableGameObject, ICollidersManager
     {
-        public interface IPoolingCollider : IConnectableViewPart, ISingleColliderView, IPoolableObject, IMonoView
+        public interface IPoolingCollider : ISingleColliderView, IPoolableObject, IMonoView
         {
             void SetupColliderInfo(ColliderSetupInfo info);
             void SwitchActivity(bool isActive);
