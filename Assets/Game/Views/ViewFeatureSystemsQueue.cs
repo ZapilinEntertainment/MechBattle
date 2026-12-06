@@ -11,16 +11,23 @@ namespace ZE.MechBattle.Views
             installer.AddSystem<ViewPartAssignSystem>(SystemGroupOrder.ViewsLoading);
 
             installer.AddSystem<ViewsDisposeSystem>(SystemGroupOrder.DisposedObjectsOperations);
-            
-            installer.AddSystemWithJobScheduling<ViewVisibilityHexSectorCheckSystem>(SystemGroupOrder.Default);
-            installer.AddSystemWithJobScheduling<VisibilityLimitCheckSystem>(SystemGroupOrder.Default);
+
+            installer
+                .AddSystem<ViewVisibilityHexSectorCheckSystem>(SystemGroupOrder.Default)
+                .WithJobScheduling();
+            installer
+                .AddSystem<VisibilityLimitCheckSystem>(SystemGroupOrder.Default)
+                .WithJobScheduling();
+
             installer.AddSystem<VirtualViewsRenderSystem>(SystemGroupOrder.Default+1);
 
             installer.AddSystem<FinalViewApplicationSystem>(SystemGroupOrder.AfterDispose);
 
             // ILateSystem-s:
             installer.AddSystem<HexSectorsVisibilityRecalculationSystem>(SystemGroupOrder.EarlyUpdate);
-            installer.AddSystemWithInterface<HexSectorsVisibilityCheckSystem, IVisibleHexList>(SystemGroupOrder.EarlyUpdate + 1);
+            installer
+                .AddSystem<HexSectorsVisibilityCheckSystem>(SystemGroupOrder.EarlyUpdate + 1)
+                .AsInterface<HexSectorsVisibilityCheckSystem, IVisibleHexList>();
         }
     }
 }

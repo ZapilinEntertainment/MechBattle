@@ -6,7 +6,8 @@ namespace ZE.MechBattle.Ecs
     {
         protected override void Configure(ISystemsOperator installer)
         {
-            installer.AddSystemWithInterface<WeaponLoadingCheckSystem, IWeaponShotCompletenessHandler>(SystemGroupOrder.WeaponUpdates);
+            installer.AddSystem<WeaponLoadingCheckSystem>(SystemGroupOrder.WeaponUpdates)
+                .AsInterface<WeaponLoadingCheckSystem, IWeaponShotCompletenessHandler>();
             installer.AddSystem<SyncChildComponentSystem<SyncWithParentTargetTag, AttackTargetComponent>>(SystemGroupOrder.WeaponUpdates);
             installer.AddSystem<SyncChildComponentSystem<SyncWithParentTargetTag, WeaponTargetPositionComponent>>(SystemGroupOrder.WeaponUpdates);
             installer.AddSystem<SyncChildComponentSystem<SyncFireTagWithParentTag, WeaponFireTag>>(SystemGroupOrder.WeaponUpdates);

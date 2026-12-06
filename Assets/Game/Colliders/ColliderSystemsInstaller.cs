@@ -9,7 +9,7 @@ namespace ZE.MechBattle
             installer.AddSystem<CollidersCreateSystem>(SystemGroupOrder.ViewsLoading);
             installer.AddSystem<CollidersRegistrationCeaseSystem>(SystemGroupOrder.DisposedObjectsOperations);
 
-            installer.AddSystemWithJobScheduling<CollidersActivityRecalculationSystem>(SystemGroupOrder.ViewsLoading);
+            installer.AddSystem<CollidersActivityRecalculationSystem>(SystemGroupOrder.ViewsLoading).WithJobScheduling();
             installer.AddSystem<CollidersActivityChangeSystem>(SystemGroupOrder.ViewsLoading + 1);
         }
     }

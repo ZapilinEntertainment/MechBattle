@@ -16,7 +16,8 @@ namespace ZE.MechBattle.Ecs
             installer.AddSystem<OutdatedPortalsClearSystem>(SystemGroupOrder.BeforePathfinding);
             installer.AddSystem<PortalDistancesCalculationSystem>(SystemGroupOrder.BeforePathfinding);
 
-            installer.AddSystemWithInterface<TriangularPosUpdateSystem, ITrianglePositionCalculator>(TriangularPosUpdateSystem.GroupOrder);
+            installer.AddSystem<TriangularPosUpdateSystem>(TriangularPosUpdateSystem.GroupOrder)
+                .AsInterface<TriangularPosUpdateSystem, ITrianglePositionCalculator>();
             installer.AddSystem<NoTargetPathsClearingSystem>(SystemGroupOrder.BeforePathfinding);
 
             installer.AddSystem<HexPathDefineSystem>(SystemGroupOrder.Pathfinding);

@@ -13,7 +13,8 @@ namespace ZE.MechBattle
 
             installer.AddSystem<MechIdleStandReturnCheckSystem>(SystemGroupOrder.MechSystemsCalculation);
             installer.AddSystem<MechMovementPrepareSystem>(SystemGroupOrder.MechSystemsCalculation);
-            installer.AddSystemWithInterface<NextStepCellsCalculationSystem, IMechStepsAffectionMapSource>(SystemGroupOrder.MechSystemsCalculation);
+            installer.AddSystem<NextStepCellsCalculationSystem>(SystemGroupOrder.MechSystemsCalculation)
+                .AsInterface<NextStepCellsCalculationSystem, IMechStepsAffectionMapSource>();
 
             // calculating next position job -> switch to next systems group
             installer.AddSystem<MechStepsMapUpdateSystem>(SystemGroupOrder.MechSystemsApplication);
@@ -31,7 +32,9 @@ namespace ZE.MechBattle
             installer.AddSystem<RepairDelayClearSystem>(SystemGroupOrder.Repairs);
             installer.AddSystem<RepairDelaySetSystem>(SystemGroupOrder.Repairs);
             installer.AddSystem<RepairTeamsDistributionSystem>(SystemGroupOrder.Repairs);
-            installer.AddSystemWithInterface<RepairApplySystem, IRepairingEntitiesList>(SystemGroupOrder.Repairs);
+            installer
+                .AddSystem<RepairApplySystem>(SystemGroupOrder.Repairs)
+                .AsInterface<RepairApplySystem, IRepairingEntitiesList>();
             installer.AddSystem<RepairRequireTagClearSystem>(SystemGroupOrder.Repairs);
 
             installer.AddSystem<PartitionsClearSystem>(SystemGroupOrder.DisposedObjectsOperations);

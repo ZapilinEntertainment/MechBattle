@@ -37,7 +37,9 @@ namespace ZE.MechBattle
         public static void InstallSystems(FeatureSystemsInstallQueue.ISystemsOperator installer)
         {
             installer.AddSystem<SquadUpdateSystem>(SystemGroupOrder.SquadUpdates);
-            installer.AddSystemWithJobScheduling<SquadPositionCalculationSystem>(TriangularPosUpdateSystem.GroupOrder - 1);
+            installer
+                .AddSystem<SquadPositionCalculationSystem>(TriangularPosUpdateSystem.GroupOrder - 1)
+                .WithJobScheduling();
 
 
             installer.AddSystem<SquadLossesUpdateSystem>(SystemGroupOrder.DisposedObjectsOperations);
