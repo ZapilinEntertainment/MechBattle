@@ -1,5 +1,4 @@
 using Scellecs.Morpeh;
-using UnityEngine;
 using Unity.IL2CPP.CompilerServices;
 
 namespace ZE.MechBattle.Ecs {
@@ -9,7 +8,7 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
     public struct SquadMemberComponent : IComponent 
     {
-        public readonly Entity SquadEntity;
+        public Entity SquadEntity;
         public int Index;
 
         public SquadMemberComponent(Entity squadEntity, int index)

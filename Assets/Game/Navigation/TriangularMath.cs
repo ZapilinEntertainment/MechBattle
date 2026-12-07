@@ -154,6 +154,7 @@ namespace ZE.MechBattle.Navigation
 
 
         // explanation: https://www.boristhebrave.com/2021/05/27/some-triangle-grid-extensions/
+        // try to replace with: math.csum(math.abs(a - b))
         [BurstCompile]
         public static int CalculateDistance(IntTriangularPos start, IntTriangularPos end) => ( math.abs(start.X - end.X) + math.abs(start.Y - end.Y) + math.abs(start.Z - end.Z)) / 2;
         [BurstCompile]

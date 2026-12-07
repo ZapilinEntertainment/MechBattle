@@ -17,6 +17,7 @@ namespace ZE.MechBattle
         private readonly Stash<UseUnspecifiedTargetsTag> _useUnspecifiedTargets;
         private readonly Stash<PrimaryTargetingObjectTag> _primaryTargetingObject;
         private readonly Stash<GuardRadiusComponent> _guardRadius;
+        private readonly Stash<UnitKeyComponent> _unitKeys;
 
         [Inject]
         public SquadFactory(World world, StatesApplier statesApplier)
@@ -33,23 +34,29 @@ namespace ZE.MechBattle
 
             _primaryTargetingObject = _world.GetStash<PrimaryTargetingObjectTag>();
             _guardRadius = _world.GetStash<GuardRadiusComponent>();
+            _unitKeys = _world.GetStash<UnitKeyComponent>();
         }
 
-        public Entity Create()
+        public Entity Create(UnitKey unitKey)
         {
             var entity = _world.CreateEntity();
             _squadComponents.Add(entity);
             _positions.Add(entity);
             _hexCoords.Add(entity);
             _calculateTrianglePosTags.Add(entity);
+
             _compositeTargets.Add(entity, new(CompositeTargetMode.Squad));
             _useUnspecifiedTargets.Add(entity);
+
+            _unitKeys.Add(entity, new(unitKey));
 
             _statesApplier.ApplyState(entity, BehaviourKey.Squad, StateKey.Idle, highPriority: true);
 
             _primaryTargetingObject.Add(entity);
 
             _guardRadius.Add(entity, new(GameConstants.SQUAD_GUARD_RADIUS));
+
+           
             return entity;
         }
     
