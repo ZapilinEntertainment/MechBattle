@@ -8,6 +8,7 @@ namespace ZE.MechBattle
         {
             installer.AddSystem<PlayerColorsApplySystem>(SystemGroupOrder.AfterDispose);
             installer.AddSystem<TagsClearSystem<PlayerAffinityChangedTag>>(SystemGroupOrder.AfterDispose);
+            FactionControlStrategiesSubfeature.InstallSystems(installer);
         }
     }
 }

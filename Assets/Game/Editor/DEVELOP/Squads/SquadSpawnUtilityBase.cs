@@ -43,7 +43,7 @@ namespace ZE.MechBattle.Develop
 
             var unitKey = new UnitKey(_stringDictionary.StringToKey(unitId));
             var count = 0;
-            var squadEntity = _squadFactory.Create();
+            var squadEntity = _squadFactory.Create(unitKey);
             _affinityHandler.SetEntityPlayerAffinity(squadEntity, playerKey);
             
             foreach (var tripos in new HexTrianglesEnumerator(hexPos.TriangularCenterPos, spawnRadius))
