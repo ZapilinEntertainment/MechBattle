@@ -64,6 +64,7 @@ namespace ZE.MechBattle
             _unitKeys = world.GetStash<UnitKeyComponent>();
             _calculateTrianglePosTags = world.GetStash<CalculateTrianglePositionTag>();
             _targetData = world.GetStash<TargetDataComponent>();
+            _unitTags = world.GetStash<UnitTag>();
         }
 
         public Entity Build(string unitId, RigidTransform point)

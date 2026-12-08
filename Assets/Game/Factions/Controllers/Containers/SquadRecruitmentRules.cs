@@ -4,14 +4,16 @@ namespace ZE.MechBattle.FactionControls
 {
     public readonly struct SquadRecruitmentRules
     {
-        public readonly FreeUnitsActionsFlag ActionsFlags;
+        public readonly bool IsValid;
+        public readonly int ActionsFlags;
         public readonly int CandidatesSearchTriangularRadius;
         public readonly int MaxUnitsPerSquad;
         public readonly int MinUnitsPerSquad;
 
         public SquadRecruitmentRules(FreeUnitsActionsFlag actionsFlag, int candidateSearchTriangularRadius, int minUnitsPerSquad, int maxUnitsPerSquad)
         {
-            ActionsFlags = actionsFlag;
+            IsValid = true;
+            ActionsFlags = (int)actionsFlag;
             CandidatesSearchTriangularRadius = candidateSearchTriangularRadius;
             MaxUnitsPerSquad = maxUnitsPerSquad;
             MinUnitsPerSquad = minUnitsPerSquad;
@@ -19,7 +21,7 @@ namespace ZE.MechBattle.FactionControls
 
         public SquadRecruitmentRules(FreeUnitsStrategyComponent component)
         {
-
+            IsValid = true;
             ActionsFlags = component.Flags;
             CandidatesSearchTriangularRadius = component.TriangleRadius;
             MaxUnitsPerSquad = component.MaxUnitsInSquad;

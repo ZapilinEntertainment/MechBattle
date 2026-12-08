@@ -4177,18 +4177,17 @@ MonoBehaviour:
   <PlayerKey>k__BackingField:
     Id: 1
   <ControlStrategies>k__BackingField:
-  - rid: 6282752387973192
+  - rid: 6282797627211849
   references:
     version: 2
     RefIds:
-    - rid: 6282752387973192
-      type: {class: AssignFreeUnitsToSquadsStrategy, ns: ZE.MechBattle.FactionControls, asm: MechBattle}
+    - rid: 6282797627211849
+      type: {class: FreeUnitsAssignmentStrategy, ns: ZE.MechBattle.FactionControls, asm: MechBattle}
       data:
-        _component:
-          Flags: 0
-          TriangleRadius: 10
-          MaxUnitsInSquad: 256
-          MinUnitsInSquad: 0
+        _flags: 3
+        _searchRadiusTriangle: 10
+        _minUnitsCount: 8
+        _maxUnitsCount: 256
 --- !u!1001 &1938236582283688673
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4240,6 +4239,18 @@ PrefabInstance:
     - target: {fileID: 2913121675166457278, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
       propertyPath: m_Name
       value: spawner_tower_view
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169649335500493925, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
+      propertyPath: _count
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169649335500493925, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
+      propertyPath: _limit
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169649335500493925, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
+      propertyPath: _spawnRadiusInUnits
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 6900122044807294964, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
       propertyPath: PlayerKey.Id

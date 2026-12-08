@@ -33,5 +33,14 @@ namespace ZE.MechBattle
 
             SquadEntity = default;
         }
+
+        public UnitSquadAssignmentData(Entity unitEntity)
+        {
+            AssignmentStatus = UnitAssignmentStatus.Undefined;
+            UnitEntity = unitEntity;
+
+            SquadEntity = default;
+            NewGroupIndex = default;
+        }
     }
 }
