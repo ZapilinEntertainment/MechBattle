@@ -17,8 +17,9 @@ namespace ZE.MechBattle.Ecs {
     {
         public World World { get; set;}
         private Stash<SquadMemberComponent> _squadMemberComponents;
-        private Stash<SquadUpdatedTag> _squadUpdateTags;
+        private Stash<SquadStructuralChangesTag> _squadStructuralUpdateTags;
         private Stash<UnitKeyComponent> _unitKeys;
+        private Stash<PlayerAffiliationComponent> _playerAffiliations;
 
         private readonly IFreeUnitsAssignmentData _assignmentData;
         private readonly Dictionary<int, Entity> _newlyDefinedSquads = new(4);
@@ -34,8 +35,9 @@ namespace ZE.MechBattle.Ecs {
         public void OnAwake() 
         {
             _squadMemberComponents = World.GetStash<SquadMemberComponent>();
-            _squadUpdateTags = World.GetStash<SquadUpdatedTag>();
+            _squadStructuralUpdateTags = World.GetStash<SquadStructuralChangesTag>();
             _unitKeys = World.GetStash<UnitKeyComponent>();
+            _playerAffiliations = World.GetStash<PlayerAffiliationComponent>();
         }
 
         public void OnUpdate(float deltaTime) 
@@ -45,6 +47,7 @@ namespace ZE.MechBattle.Ecs {
 
             _assignmentData.ApplyUnitsAssignment(this);
             _newlyDefinedSquads.Clear();
+            _assignmentData.OnAssignmentApplied();
         }
 
         public void Dispose() { }
@@ -52,8 +55,8 @@ namespace ZE.MechBattle.Ecs {
         public void AddToExistingSquad(UnitSquadAssignmentData unitAssignment)
         {
             _squadMemberComponents.Set(unitAssignment.UnitEntity, new(unitAssignment.SquadEntity, 0));
-            _squadUpdateTags.Set(unitAssignment.SquadEntity);
-            UnityEngine.Debug.Log($"added entity {unitAssignment.UnitEntity.Id} to squad {unitAssignment.SquadEntity.Id}");
+            _squadStructuralUpdateTags.Set(unitAssignment.SquadEntity);
+           // UnityEngine.Debug.Log($"added entity {unitAssignment.UnitEntity.Id} to squad {unitAssignment.SquadEntity.Id}");
         }
 
         public void AddToNewSquad(UnitSquadAssignmentData unitAssignment)
@@ -61,9 +64,15 @@ namespace ZE.MechBattle.Ecs {
             var groupId = unitAssignment.NewGroupIndex;
             if (!_newlyDefinedSquads.TryGetValue(groupId, out var squadEntity))
             {
-                squadEntity = _squadFactory.Create(_unitKeys.Get(unitAssignment.UnitEntity).Key);
+                var unitEntity = unitAssignment.UnitEntity;
+                squadEntity = _squadFactory.Create(
+                    _unitKeys.Get(unitEntity).Key,
+                    _playerAffiliations.Get(unitEntity).PlayerKey
+                    );
                 _newlyDefinedSquads.Add(groupId, squadEntity);
-                _squadUpdateTags.Add(squadEntity);
+                _squadStructuralUpdateTags.Add(squadEntity);
+
+               // UnityEngine.Debug.Log($"created new squad: unit {unitAssignment.UnitEntity.Id}, squad: {squadEntity.Id}, group: {groupId}");
             }
 
             _squadMemberComponents.Set(unitAssignment.UnitEntity, new(squadEntity, -1));

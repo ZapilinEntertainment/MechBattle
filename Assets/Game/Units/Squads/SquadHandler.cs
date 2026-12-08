@@ -12,7 +12,7 @@ namespace ZE.MechBattle
     public class SquadHandler
     {
         private readonly TransformAspectHandler _transformAspectHandler;
-        private readonly Stash<SquadUpdateRequiredTag> _changedTags;
+        private readonly Stash<SquadStructuralChangesTag> _changedTags;
         private readonly Stash<SquadMemberComponent> _squadMembers;
         private readonly Stash<SquadComponent> _squadComponents;
         private readonly Stash<TriangularPosComponent> _triangularPositions;
@@ -29,7 +29,7 @@ namespace ZE.MechBattle
             _navigationMap = navigationMap;
             _moveTargetApplier = moveTargetApplier;
 
-            _changedTags = world.GetStash<SquadUpdateRequiredTag>();
+            _changedTags = world.GetStash<SquadStructuralChangesTag>();
             _squadMembers = world.GetStash<SquadMemberComponent>();
             _squadComponents = world.GetStash<SquadComponent>();
             _triangularPositions = world.GetStash<TriangularPosComponent>();

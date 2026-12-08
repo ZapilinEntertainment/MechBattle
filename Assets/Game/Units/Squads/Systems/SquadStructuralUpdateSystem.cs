@@ -7,13 +7,13 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
     [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
-    public sealed class SquadUpdateSystem : ISystem 
+    public sealed class SquadStructuralUpdateSystem : ISystem 
     {
         public World World { get; set;}
         private Filter _changedSquadsFilter;
         private Filter _squadMembersFilter;
-        private Stash<SquadUpdateRequiredTag> _updateRequests;
-        private Stash<SquadUpdatedTag> _updatedTags;
+        private Stash<SquadStructuralChangesTag> _structuralUpdateTags;
+        private Stash<SquadPositionUpdatedTag> _positionUpdateTags;
         private Stash<SquadMemberComponent> _squadMembers;
         private Stash<SquadComponent> _squads;
         private Stash<EntityDisposeTag> _disposeTags;
@@ -25,7 +25,7 @@ namespace ZE.MechBattle.Ecs {
         {
             _changedSquadsFilter = World.Filter
                 .With<SquadComponent>()
-                .With<SquadUpdateRequiredTag>()
+                .With<SquadStructuralChangesTag>()
                 .Build();
 
             _squadMembersFilter = World.Filter
@@ -33,11 +33,11 @@ namespace ZE.MechBattle.Ecs {
                 .Without<EntityDisposeTag>()
                 .Build();
 
-            _updateRequests = World.GetStash<SquadUpdateRequiredTag>();
+            _structuralUpdateTags = World.GetStash<SquadStructuralChangesTag>();
             _squadMembers = World.GetStash<SquadMemberComponent>();
             _squads = World.GetStash<SquadComponent>();
             _disposeTags = World.GetStash<EntityDisposeTag>();
-            _updatedTags = World.GetStash<SquadUpdatedTag>();
+            _positionUpdateTags = World.GetStash<SquadPositionUpdatedTag>();
         }
 
         public void OnUpdate(float deltaTime) 
@@ -56,11 +56,11 @@ namespace ZE.MechBattle.Ecs {
             {
                 var squadEntity = squadDataKvp.Key;
 
-                if (!_updateRequests.Has(squadEntity))
+                if (!_structuralUpdateTags.Has(squadEntity))
                     continue;
 
                 var membersCount = squadDataKvp.Value;
-                //UnityEngine.Debug.Log($"squad {squadId} : {membersCount} members");
+                //UnityEngine.Debug.Log($"squad {squadEntity.Id} : {membersCount} members");
                 if (membersCount == 0)
                 {
                     _disposeTags.Set(squadEntity);
@@ -70,11 +70,11 @@ namespace ZE.MechBattle.Ecs {
                 squadComponent.MembersCount = membersCount;
 
                 ReassignIndices(squadEntity, membersCount);
-                _updatedTags.Set(squadEntity);
+                _positionUpdateTags.Set(squadEntity);
             }
 
             _squadsCount.Clear();
-            _updateRequests.RemoveAll();
+            _structuralUpdateTags.RemoveAll();
         }
 
         public void Dispose() { }

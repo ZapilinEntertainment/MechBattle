@@ -7,7 +7,7 @@ namespace ZE.MechBattle
 {
     public class SquadAttackState : StateHandler
     {
-        protected readonly Stash<SquadUpdatedTag> _squadUpdatedTags;
+        protected readonly Stash<SquadPositionUpdatedTag> _squadUpdatedTags;
         protected readonly Stash<AttackTargetComponent> _attackTargetComponents;
         protected readonly Stash<CompositeTargetSpecifiedTag> _compositeTargetSpecified;
         protected readonly Stash<CompositeTargetComponent> _compositeTargets;
@@ -20,7 +20,7 @@ namespace ZE.MechBattle
             _world = world;
             _squadHandler = squadHandler;
 
-            _squadUpdatedTags = _world.GetStash<SquadUpdatedTag>();
+            _squadUpdatedTags = _world.GetStash<SquadPositionUpdatedTag>();
             _attackTargetComponents = _world.GetStash<AttackTargetComponent>();
             _compositeTargetSpecified = _world.GetStash<CompositeTargetSpecifiedTag>();
             _compositeTargets = _world.GetStash<CompositeTargetComponent>();

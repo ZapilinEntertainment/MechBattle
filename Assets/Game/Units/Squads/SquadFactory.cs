@@ -8,6 +8,7 @@ namespace ZE.MechBattle
     {
         private readonly World _world;
         private readonly StatesApplier _statesApplier;
+        private readonly AffinityHandler _affinityHandler;
 
         private readonly Stash<SquadComponent> _squadComponents;
         private readonly Stash<PositionComponent> _positions;
@@ -20,10 +21,11 @@ namespace ZE.MechBattle
         private readonly Stash<UnitKeyComponent> _unitKeys;
 
         [Inject]
-        public SquadFactory(World world, StatesApplier statesApplier)
+        public SquadFactory(World world, StatesApplier statesApplier, AffinityHandler affinityHandler)
         {
             _world = world;
             _statesApplier = statesApplier;
+            _affinityHandler = affinityHandler;
 
             _squadComponents = _world.GetStash<SquadComponent>();
             _positions = _world.GetStash<PositionComponent>();
@@ -37,27 +39,28 @@ namespace ZE.MechBattle
             _unitKeys = _world.GetStash<UnitKeyComponent>();
         }
 
-        public Entity Create(UnitKey unitKey)
+        public Entity Create(UnitKey unitKey, PlayerKey playerKey)
         {
-            var entity = _world.CreateEntity();
-            _squadComponents.Add(entity);
-            _positions.Add(entity);
-            _hexCoords.Add(entity);
-            _calculateTrianglePosTags.Add(entity);
+            var squadEntity = _world.CreateEntity();
+            _squadComponents.Add(squadEntity);
+            _positions.Add(squadEntity);
+            _hexCoords.Add(squadEntity);
+            _calculateTrianglePosTags.Add(squadEntity);
 
-            _compositeTargets.Add(entity, new(CompositeTargetMode.Squad));
-            _useUnspecifiedTargets.Add(entity);
+            _compositeTargets.Add(squadEntity, new(CompositeTargetMode.Squad));
+            _useUnspecifiedTargets.Add(squadEntity);
 
-            _unitKeys.Add(entity, new(unitKey));
+            _unitKeys.Add(squadEntity, new(unitKey));
 
-            _statesApplier.ApplyState(entity, BehaviourKey.Squad, StateKey.Idle, highPriority: true);
+            _statesApplier.ApplyState(squadEntity, BehaviourKey.Squad, StateKey.Idle, highPriority: true);
 
-            _primaryTargetingObject.Add(entity);
+            _primaryTargetingObject.Add(squadEntity);
 
-            _guardRadius.Add(entity, new(GameConstants.SQUAD_GUARD_RADIUS));
+            _guardRadius.Add(squadEntity, new(GameConstants.SQUAD_GUARD_RADIUS));
 
+            _affinityHandler.SetEntityPlayerAffinity(squadEntity, playerKey);
            
-            return entity;
+            return squadEntity;
         }
     
     }

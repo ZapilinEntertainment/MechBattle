@@ -24,6 +24,8 @@ namespace ZE.MechBattle.FactionControls
 
         [WriteOnly] public NativeArray<UnitSquadAssignmentData> UnitAssignments;
 
+        private const int ADD_UNITS_FLAG = (int)FreeUnitsActionsFlag.AddUnitsToExistingSquad;
+
         private struct UnitInfo
         {
             public bool IsRecruited;
@@ -62,7 +64,6 @@ namespace ZE.MechBattle.FactionControls
                     PlayerKey = Affiliations.Get(unitEntity).PlayerKey,
                     UnitKey = UnitKeys.Get(unitEntity).Key
                 };
-                UnitAssignments[j] = default;
             }
 
             var candidatesList = new NativeList<CandidateInfo>(unitsList.Length, Allocator.Temp);
@@ -73,7 +74,7 @@ namespace ZE.MechBattle.FactionControls
                 var membersCount = SquadComponents.Get(squadEntity).MembersCount;
                 var squadAffinity = Affiliations.Get(squadEntity).PlayerKey;
                 var ruleset = RecruitmentRules[squadAffinity.Id];
-                if (!ruleset.ActionsFlags.HasFlag(FreeUnitsActionsFlag.AddUnitsToExistingSquad))
+                if (!ruleset.IsValid || (ruleset.ActionsFlags & ADD_UNITS_FLAG) != ADD_UNITS_FLAG)
                     continue;
 
                 var freeSlots = ruleset.MaxUnitsPerSquad - membersCount;

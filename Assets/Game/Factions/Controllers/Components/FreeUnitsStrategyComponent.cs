@@ -9,11 +9,11 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
     public struct FreeUnitsStrategyComponent : IComponent 
     {
-        public FreeUnitsActionsFlag Flags;
 
         public int TriangleRadius;
         public int MaxUnitsInSquad;
         public int MinUnitsInSquad;
-    
+        public int Flags;
+
     }
 }

@@ -13,7 +13,7 @@ namespace ZE.MechBattle.Units.Squads
         private readonly Stash<MoveTargetComponent> _moveTargets;
         private readonly Stash<AttackTargetComponent> _attackTargets;
         private readonly Stash<StateComponent> _states;
-        private readonly Stash<SquadUpdatedTag> _squadUpdatedTags;
+        private readonly Stash<SquadPositionUpdatedTag> _squadUpdatedTags;
 
 
         [Inject]
@@ -24,7 +24,7 @@ namespace ZE.MechBattle.Units.Squads
             _moveTargets = world.GetStash<MoveTargetComponent>();
             _attackTargets = world.GetStash<AttackTargetComponent>();
             _states = world.GetStash<StateComponent>();
-            _squadUpdatedTags = world.GetStash<SquadUpdatedTag>();
+            _squadUpdatedTags = world.GetStash<SquadPositionUpdatedTag>();
         }
 
         public void SetSquadMoveDecree(Entity squad, IntTriangularPos tripos)

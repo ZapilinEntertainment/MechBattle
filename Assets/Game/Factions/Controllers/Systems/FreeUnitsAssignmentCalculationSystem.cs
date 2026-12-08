@@ -21,9 +21,9 @@ namespace ZE.MechBattle.Ecs {
     {
         public World World { get; set;}
 
-        public bool IsApplicationRequired => _isJobScheduled;
+        public bool IsApplicationRequired => _calculatingAssignmentCount != 0;
 
-        private bool _isJobScheduled = false;
+        private int _calculatingAssignmentCount = 0;
 
         private Filter _strategiesFilter;
         private Filter _squadsFilter;
@@ -69,8 +69,13 @@ namespace ZE.MechBattle.Ecs {
 
         public void OnUpdate(float deltaTime) 
         {
-            if (_strategiesFilter.IsEmpty() || _freeUnitsFilter.IsEmpty() || _squadsFilter.IsEmpty())
+            if (_strategiesFilter.IsEmpty() || _freeUnitsFilter.IsEmpty())
                 return;
+
+            for (var i = 0; i < _rules.Length; i++)
+            {
+                _rules[i] = default;
+            }
 
             var combinedFlags = FreeUnitsActionsFlag.Nothing;
             foreach (var strategy in _strategiesFilter)
@@ -80,17 +85,22 @@ namespace ZE.MechBattle.Ecs {
 
                 var rules = new SquadRecruitmentRules(strategyComponent);
                 _rules[playerAffinity.Id] = rules;
-                combinedFlags |= rules.ActionsFlags;
+                combinedFlags |= (FreeUnitsActionsFlag)rules.ActionsFlags;
             }
 
             var nativeUnitsFilter = _freeUnitsFilter.AsNative();
             _unitAssignments = ExtendNativeCollectionCommand.ExecuteIfNeeded(_unitAssignments, nativeUnitsFilter.length, Allocator.Persistent);
+            for (var i = 0; i < nativeUnitsFilter.length; i++)
+            {
+                _unitAssignments[i] = new(nativeUnitsFilter[i]);
+            }
+            var assignmentArray = _unitAssignments.GetSubArray(0, nativeUnitsFilter.length);
 
             var affiliationsNative = _affiliations.AsNative();
             var triangularPositionsNative = _triangularPositions.AsNative();
 
             var prevJobHandle = World.JobHandle;
-            if (combinedFlags.HasFlag(FreeUnitsActionsFlag.AddUnitsToExistingSquad))
+            if (_squadsFilter.IsNotEmpty() && combinedFlags.HasFlag(FreeUnitsActionsFlag.AddUnitsToExistingSquad))
             {
                 var addJob = new FreeUnitsSquadAssignmentJob()
                 {
@@ -103,7 +113,7 @@ namespace ZE.MechBattle.Ecs {
                     UnitKeys = _unitKeys.AsNative(),
                     TriangularPositions = triangularPositionsNative,
 
-                    UnitAssignments = _unitAssignments
+                    UnitAssignments = assignmentArray
                 };
                 prevJobHandle = addJob.Schedule(World.JobHandle);
             }
@@ -113,7 +123,7 @@ namespace ZE.MechBattle.Ecs {
                 var prepareSquadsJob = new NewSquadsDefineJob()
                 {
                     Affiliations = affiliationsNative,
-                    UnitAssignments = _unitAssignments,
+                    UnitAssignments = assignmentArray,
                     RecruitmentRules = _rules,
                     TriangularPositions = triangularPositionsNative
                 };
@@ -121,8 +131,8 @@ namespace ZE.MechBattle.Ecs {
             }            
             
             World.JobHandle = prevJobHandle;
-            _isJobScheduled = true;
-            UnityEngine.Debug.Log($"launched for {nativeUnitsFilter.length} free units");
+            _calculatingAssignmentCount = assignmentArray.Length;
+            //UnityEngine.Debug.Log($"launched for {nativeUnitsFilter.length} free units");
         }
 
         public void Dispose()
@@ -135,11 +145,12 @@ namespace ZE.MechBattle.Ecs {
         {
             // not sharing / copying native containers between systems. Apply system just call this method
 
-            if (!_isJobScheduled)
+            if (_calculatingAssignmentCount == 0)
                 return;
 
-            foreach (var unitAssignment in _unitAssignments)
+            for (var i = 0; i < _calculatingAssignmentCount; i++)
             {
+                var unitAssignment = _unitAssignments[i];
                 switch (unitAssignment.AssignmentStatus)
                 {
                     case UnitAssignmentStatus.AddToExistingSquad:
@@ -156,6 +167,6 @@ namespace ZE.MechBattle.Ecs {
             }
         }
 
-        public void OnAssignmentApplied() => _isJobScheduled = false;
+        public void OnAssignmentApplied() => _calculatingAssignmentCount = 0;
     }
 }

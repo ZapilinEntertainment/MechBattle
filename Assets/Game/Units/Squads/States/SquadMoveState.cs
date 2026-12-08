@@ -10,7 +10,7 @@ namespace ZE.MechBattle
     public class SquadMoveState : StateHandler
     {
         private readonly Stash<MoveTargetComponent> _moveTargets;
-        private readonly Stash<SquadUpdatedTag> _squadUpdatedTags;
+        private readonly Stash<SquadPositionUpdatedTag> _squadUpdatedTags;
         private readonly SquadHandler _squadHandler;
 
 
@@ -24,7 +24,7 @@ namespace ZE.MechBattle
             _squadHandler = squadHandler;
 
             _moveTargets = world.GetStash<MoveTargetComponent>();
-            _squadUpdatedTags = world.GetStash<SquadUpdatedTag>();
+            _squadUpdatedTags = world.GetStash<SquadPositionUpdatedTag>();
         }
 
         public override void Enter(Entity entity) 

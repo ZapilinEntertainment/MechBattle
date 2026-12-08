@@ -10,7 +10,7 @@ namespace ZE.MechBattle.Ecs {
         public World World { get; set;}
         private Filter _filter;
         private Stash<SquadMemberComponent> _squadMembers;
-        private Stash<SquadUpdateRequiredTag> _changedTags;
+        private Stash<SquadStructuralChangesTag> _changedTags;
 
         public void OnAwake() 
         {
@@ -20,7 +20,7 @@ namespace ZE.MechBattle.Ecs {
                 .Build();
 
             _squadMembers = World.GetStash<SquadMemberComponent>();
-            _changedTags = World.GetStash<SquadUpdateRequiredTag>();
+            _changedTags = World.GetStash<SquadStructuralChangesTag>();
         }
 
         public void OnUpdate(float deltaTime) 

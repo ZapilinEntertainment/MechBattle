@@ -7,8 +7,9 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
     [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
-    public struct SquadUpdateRequiredTag : IComponent 
+    public struct SquadPositionUpdatedTag : IComponent 
     {
+        // notes that squad was update this frame
     
     }
 }
