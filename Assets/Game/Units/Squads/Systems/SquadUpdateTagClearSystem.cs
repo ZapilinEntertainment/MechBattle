@@ -9,13 +9,13 @@ namespace ZE.MechBattle.Ecs {
     {
         public World World { get; set;}
         private Filter _filter;
-        private Stash<SquadUpdatedTag> _squadUpdatedTags;
+        private Stash<SquadPositionUpdatedTag> _squadUpdatedTags;
 
         public void OnAwake() 
         {
             // note: don't clear newly created not-updated squads (without tripos)
-            _filter = World.Filter.With<SquadUpdatedTag>().With<TriangularPosComponent>().Build();
-            _squadUpdatedTags = World.GetStash<SquadUpdatedTag>();
+            _filter = World.Filter.With<SquadPositionUpdatedTag>().With<TriangularPosComponent>().Build();
+            _squadUpdatedTags = World.GetStash<SquadPositionUpdatedTag>();
         }
 
         public void OnUpdate(float deltaTime) 

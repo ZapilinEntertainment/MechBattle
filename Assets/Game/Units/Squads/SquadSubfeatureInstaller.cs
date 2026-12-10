@@ -26,7 +26,7 @@ namespace ZE.MechBattle
         {
             builder.Register<SquadFactory>(Lifetime.Singleton);
             builder.Register<SquadHandler>(Lifetime.Singleton);
-            builder.Register<SquadDecreeApplier>(Lifetime.Singleton);
+            builder.Register<SquadDecreeHandler>(Lifetime.Singleton);
 
             builder.Register<SquadIdleState>(Lifetime.Transient);
             builder.Register<SquadMoveState>(Lifetime.Transient);
@@ -36,7 +36,7 @@ namespace ZE.MechBattle
 
         public static void InstallSystems(FeatureSystemsInstallQueue.ISystemsOperator installer)
         {
-            installer.AddSystem<SquadUpdateSystem>(SystemGroupOrder.SquadUpdates);
+            installer.AddSystem<SquadStructuralUpdateSystem>(SystemGroupOrder.SquadUpdates);
             installer
                 .AddSystem<SquadPositionCalculationSystem>(TriangularPosUpdateSystem.GroupOrder - 1)
                 .WithJobScheduling();

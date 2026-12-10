@@ -3,14 +3,14 @@ using VContainer;
 
 namespace ZE.MechBattle
 {
-    public class BuildingCaptureFeatureApplier : BuildingFeatureApplierBase<BuildingCaptureFeatureComponent>
+    internal class BuildingCaptureFeatureApplier : BuildingFeatureApplierBase<BuildingCaptureFeatureComponent>
     {
         public override BuildingFunctionFlags RequiredFlagsMask => BuildingFunctionFlags.CaptureResist;
-        private readonly CaptureFeatureApplyHandler _applyHandler;
+        private readonly CaptureFeatureApplier _applyHandler;
         
  
         [Inject]
-        public BuildingCaptureFeatureApplier(CaptureFeatureApplyHandler applyHandler)
+        public BuildingCaptureFeatureApplier(CaptureFeatureApplier applyHandler)
         {
             _applyHandler = applyHandler;
         }

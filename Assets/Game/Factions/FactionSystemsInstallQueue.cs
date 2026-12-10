@@ -1,4 +1,5 @@
 using ZE.MechBattle.Ecs;
+using ZE.MechBattle.FactionControls;
 
 namespace ZE.MechBattle
 {
@@ -8,6 +9,7 @@ namespace ZE.MechBattle
         {
             installer.AddSystem<PlayerColorsApplySystem>(SystemGroupOrder.AfterDispose);
             installer.AddSystem<TagsClearSystem<PlayerAffinityChangedTag>>(SystemGroupOrder.AfterDispose);
+            FactionControlStrategiesSubfeature.InstallSystems(installer);
         }
     }
 }

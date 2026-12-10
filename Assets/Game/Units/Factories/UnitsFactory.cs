@@ -4,7 +4,6 @@ using Scellecs.Morpeh;
 using ZE.MechBattle.Ecs;
 using Unity.Mathematics;
 using ZE.MechBattle.Units;
-using ZE.MechBattle.Views;
 
 namespace ZE.MechBattle
 {
@@ -21,7 +20,8 @@ namespace ZE.MechBattle
         private readonly List<IUnitFeatureApplier> _unitFeatureAppliers;
 
         private readonly Stash<MoveSpeedComponent> _moveSpeeds;
-        private readonly Stash<NavigationAgentComponent> _navigationAgents;        
+        private readonly Stash<NavigationAgentComponent> _navigationAgents;
+        private readonly Stash<UnitTag> _unitTags;
         
         private readonly Stash<HealthComponent> _healthComponents;
         private readonly Stash<UnitKeyComponent> _unitKeys;
@@ -64,6 +64,7 @@ namespace ZE.MechBattle
             _unitKeys = world.GetStash<UnitKeyComponent>();
             _calculateTrianglePosTags = world.GetStash<CalculateTrianglePositionTag>();
             _targetData = world.GetStash<TargetDataComponent>();
+            _unitTags = world.GetStash<UnitTag>();
         }
 
         public Entity Build(string unitId, RigidTransform point)
@@ -91,14 +92,14 @@ namespace ZE.MechBattle
 
         private void Setup(Entity entity, IUnitConfig unitConfig, UnitKey unitKey) 
         {
+            _unitTags.Add(entity);
+            _unitKeys.Add(entity, new(unitKey));
             _navigationAgents.Add(entity);           
 
             if (unitConfig.MoveSpeed != 0f)
                 _moveSpeeds.Set(entity, new() { Value = unitConfig.MoveSpeed });
 
-            _healthComponents.Set(entity, new(unitConfig.Health));
-
-            _unitKeys.Add(entity, new(unitKey));
+            _healthComponents.Set(entity, new(unitConfig.Health));           
 
             _calculateTrianglePosTags.Add(entity);
             _targetData.Add(entity);

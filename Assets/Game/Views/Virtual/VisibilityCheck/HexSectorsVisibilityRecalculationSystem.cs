@@ -47,7 +47,7 @@ namespace ZE.MechBattle.Ecs {
                 HexEdge = edgeLenth,
                 HexVisibilityMasks = _hexVisibilityMasks.AsNative()                
             };
-            World.JobHandle = job.Schedule();
+            World.JobHandle = job.Schedule(World.JobHandle);
         }
 
         public void Dispose()

@@ -129,7 +129,7 @@ namespace ZE.MechBattle.Develop
             var playerKey = new PlayerKey(_playerId);
             foreach (var squadEntity in _squadsFilter)
             {
-                if (_affinityHandler.IsEntityHostileToPlayer(squadEntity, playerKey))
+                if (AffinityHandler.IsEntityHostileToPlayer(squadEntity, playerKey))
                 {
                     var squadHexCoord = _hexCoords.Get(squadEntity).Value;
                     var distance = HexMath.CalculateHexPosDistance(hexCoord, squadHexCoord);

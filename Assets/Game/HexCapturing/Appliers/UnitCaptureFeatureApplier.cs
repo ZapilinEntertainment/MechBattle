@@ -6,13 +6,13 @@ using ZE.MechBattle.Units;
 namespace ZE.MechBattle
 {
     [Serializable]
-    public class UnitCaptureFeatureApplier : UnitFeatureApplierBase<UnitCaptureConfig>
+    internal class UnitCaptureFeatureApplier : UnitFeatureApplierBase<UnitCaptureConfig>
     {
-        private readonly CaptureFeatureApplyHandler _applyHandler;
+        private readonly CaptureFeatureApplier _applyHandler;
 
 
         [Inject]
-        public UnitCaptureFeatureApplier(CaptureFeatureApplyHandler applyHandler)
+        public UnitCaptureFeatureApplier(CaptureFeatureApplier applyHandler)
         {
             _applyHandler = applyHandler;
         }
