@@ -17,10 +17,8 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
     [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
-    public sealed class FreeUnitsAssignmentCalculationSystem : ISystem, IFreeUnitsAssignmentData
+    public sealed class FreeUnitsAssignmentCalculationSystem : PausableSystem, IFreeUnitsAssignmentData
     {
-        public World World { get; set;}
-
         public bool IsApplicationRequired => _calculatingAssignmentCount != 0;
 
         private int _calculatingAssignmentCount = 0;
@@ -37,9 +35,12 @@ namespace ZE.MechBattle.Ecs {
 
         private NativeArray<SquadRecruitmentRules> _rules;
         private NativeArray<UnitSquadAssignmentData> _unitAssignments;
-       
 
-        public void OnAwake() 
+        public FreeUnitsAssignmentCalculationSystem(SceneFlagsManager flags) : base(flags)
+        {
+        }
+
+        public override void OnAwake()
         {
             _strategiesFilter = World.Filter
                 .With<FreeUnitsStrategyComponent>()
@@ -67,9 +68,9 @@ namespace ZE.MechBattle.Ecs {
             _rules = new(FactionConstants.MAX_PLAYERS, Allocator.Persistent);
         }
 
-        public void OnUpdate(float deltaTime) 
+        public override void OnUpdate(float deltaTime) 
         {
-            if (_strategiesFilter.IsEmpty() || _freeUnitsFilter.IsEmpty())
+            if (IsPaused || _strategiesFilter.IsEmpty() || _freeUnitsFilter.IsEmpty())
                 return;
 
             for (var i = 0; i < _rules.Length; i++)
@@ -135,12 +136,6 @@ namespace ZE.MechBattle.Ecs {
             //UnityEngine.Debug.Log($"launched for {nativeUnitsFilter.length} free units");
         }
 
-        public void Dispose()
-        {
-            _rules.Dispose();
-            _unitAssignments.Dispose();
-        }
-
         public void ApplyUnitsAssignment(IFreeUnitsAssignmentApplier applier)
         {
             // not sharing / copying native containers between systems. Apply system just call this method
@@ -168,5 +163,11 @@ namespace ZE.MechBattle.Ecs {
         }
 
         public void OnAssignmentApplied() => _calculatingAssignmentCount = 0;
+
+        protected override void InternalDispose()
+        {
+            _rules.Dispose();
+            _unitAssignments.Dispose();
+        }
     }
 }

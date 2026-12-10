@@ -92,7 +92,7 @@ namespace ZE.MechBattle.Ecs {
                 IndicesArray = _transformDataIndices,
                 DataArray = _transformPoints.AsArray()
             };
-            World.JobHandle = syncJob.ScheduleByRef(_transformAccessManager.TransformsArray);
+            World.JobHandle = syncJob.ScheduleByRef(_transformAccessManager.TransformsArray, World.JobHandle);
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("transform sync job");
 #endif

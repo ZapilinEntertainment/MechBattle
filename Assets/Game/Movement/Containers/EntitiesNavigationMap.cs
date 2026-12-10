@@ -12,6 +12,7 @@ namespace ZE.MechBattle
     {
         IReadOnlyDictionary<IntTriangularPos, Entity> CellsMap { get; }
         bool TryGetNavigationCellEntity(IntTriangularPos tripos, out Entity entity) => TryGetEntity(tripos, out entity);
+        bool TryGetHexEntity(int2 hexCoord, out Entity hexEntity);
     }
 
     public class EntitiesNavigationMap : NavigationMapBase, IEntitiesNavigationMap
@@ -70,6 +71,20 @@ namespace ZE.MechBattle
                 return false;
             }
         }
+
+        public int GetHexCount() => _hexes.Count;
+
+        public bool TryGetHexEntity(int2 hexCoord, out Entity hexEntity)
+        {
+            if (!_hexes.TryGetValue(hexCoord, out var wrapper))
+            {
+                hexEntity = default;
+                return false;
+            }
+
+            hexEntity = wrapper.Entity;
+            return true;
+        }
         #endregion
 
         #region CELLS
@@ -111,7 +126,7 @@ namespace ZE.MechBattle
         public bool TryGetEntity(IntTriangularPos tripos, out Entity entity) => 
             _cells.TryGetValue(tripos, out entity);
 
-        public int GetHexCount() => _hexes.Count;
+       
         #endregion
     }
 }

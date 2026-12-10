@@ -15,7 +15,7 @@ namespace ZE.MechBattle
             builder.Register<INavigationHexCreationApplier, HexCaptureDataApplier>(Lifetime.Singleton);
             builder.Register<IUnitFeatureApplier, UnitCaptureFeatureApplier>(Lifetime.Singleton);
             builder.Register<IBuildingFeatureApplier, BuildingCaptureFeatureApplier>(Lifetime.Singleton);
-            builder.Register<CaptureFeatureApplyHandler>(Lifetime.Singleton);
+            builder.Register<CaptureFeatureApplier>(Lifetime.Singleton);
         }
     }
 }

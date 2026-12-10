@@ -104,7 +104,7 @@ namespace ZE.MechBattle.Ecs {
                 StepTargets = stepTargets,
                 Requests = requests
                 
-            }.Schedule(nativeFilter.length, 4);
+            }.Schedule(nativeFilter.length, 4, World.JobHandle);
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("defube foot next position job");
 #endif

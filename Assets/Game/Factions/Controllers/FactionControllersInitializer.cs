@@ -48,19 +48,21 @@ namespace ZE.MechBattle
                 }
 
 
-                BuildFactionControllerEntity(controller, _playersList.GetPlayerEntity(controller.PlayerKey));
+                BuildFactionControllerEntity(controller, controller.PlayerKey);
             }
         }
 
-        private void BuildFactionControllerEntity(FactionControllerSetupComponent factionController, Entity playerEntity)
+        private void BuildFactionControllerEntity(FactionControllerSetupComponent factionController, PlayerKey playerKey)
         {
             var controllerEntity = _world.CreateEntity();
             _affinityHandler.SetEntityPlayerAffinity(controllerEntity, factionController.PlayerKey);
+
+            var playerEntity = _playersList.GetPlayerEntity(playerKey);
             _parentingRelationsApplier.CreateSimpleParentingBond(playerEntity, controllerEntity);
 
             foreach (var strategy in factionController.ControlStrategies)
             {
-                strategy.Apply(controllerEntity, _world);
+                strategy.Apply(controllerEntity, _world, playerKey);
             }
 
             UnityEngine.Debug.Log($"added factions controls for player {factionController.PlayerKey.Id}");
