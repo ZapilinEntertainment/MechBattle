@@ -4,13 +4,13 @@ using ZE.MechBattle.Ecs;
 
 namespace ZE.MechBattle
 {
-    public class CaptureFeatureApplyHandler
+    internal class CaptureFeatureApplier
     {
         private readonly Stash<CaptureBehaviourComponent> _captureComponents;
         private readonly Stash<CapturableEntityTag> _capturableEntityTags;
 
         [Inject]
-        public CaptureFeatureApplyHandler(World world)
+        public CaptureFeatureApplier(World world)
         {
             _captureComponents = world.GetStash<CaptureBehaviourComponent>();
             _capturableEntityTags = world.GetStash<CapturableEntityTag>();

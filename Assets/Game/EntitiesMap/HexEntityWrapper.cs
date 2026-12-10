@@ -6,13 +6,13 @@ namespace ZE.MechBattle.Navigation.Ecs
 {
     public class HexEntityWrapper : IUpdatableNavigationHex
     {
-        private readonly Entity _entity;
+        public readonly Entity Entity;
         private readonly HexEntitiesHandler _handler;
         private readonly NavigationHexPosition _pos;
 
         public HexEntityWrapper(int2 hexCoord, Entity entity, HexEntitiesHandler handler, INavigationMap map)
         {
-            _entity = entity;
+            Entity = entity;
             _handler = handler;
             Pos = new(hexCoord, map);
 
@@ -22,7 +22,7 @@ namespace ZE.MechBattle.Navigation.Ecs
         public NavigationHexPosition Pos { get; private set; }
         public HashSet<int> Exits { get; private set; }
 
-        public int PassabilityVersion => _handler.GetPassabilityVersion(_entity);
+        public int PassabilityVersion => _handler.GetPassabilityVersion(Entity);
 
         public float3 CenterPos3DWorld => _pos.CenterPos3DWorld;
         public float2 CenterPosWorld => _pos.CenterPosWorld;
@@ -32,6 +32,6 @@ namespace ZE.MechBattle.Navigation.Ecs
 
         public IReadOnlyCollection<int> PortalExitIds => Exits;
 
-        public void UpdatePassabilityVersion() => _handler.IncreasePassabilityVersion(_entity);
+        public void UpdatePassabilityVersion() => _handler.IncreasePassabilityVersion(Entity);
     }
 }

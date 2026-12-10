@@ -15,7 +15,7 @@ namespace ZE.MechBattle.Develop
         protected StringDataDictionary _stringDictionary;
 
         protected SquadFactory _squadFactory;
-        protected SquadDecreeApplier _decreeApplier;
+        protected SquadDecreeHandler _decreeApplier;
 
         [Inject]
         public void Inject(
@@ -24,7 +24,7 @@ namespace ZE.MechBattle.Develop
          StringDataDictionary stringDict,
 
          SquadFactory squadFactory,
-         SquadDecreeApplier decreeApplier)
+         SquadDecreeHandler decreeApplier)
         {
             _navigationMap = navigationMap;
             _unitSpawnRequestFactory = unitSpawnRequestsFactory;

@@ -40,7 +40,7 @@ namespace ZE.MechBattle.Ecs {
                 SquadMembers = _squadMembers.AsNative(),
             };
             
-            World.JobHandle = job.Schedule();
+            World.JobHandle = job.Schedule(World.JobHandle);
 #if MORPEH_JOB_TRACKING
             UnityEngine.Debug.Log("squad position calculation job");
 #endif

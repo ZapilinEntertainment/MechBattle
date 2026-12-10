@@ -2131,7 +2131,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2226561520213593192, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 655
+      value: 595
       objectReference: {fileID: 0}
     - target: {fileID: 2226561520213593192, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2164,6 +2164,18 @@ PrefabInstance:
     - target: {fileID: 2913121675166457278, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
       propertyPath: m_Name
       value: spawner_tower_view (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2913121675166457278, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169649335500493925, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
+      propertyPath: _count
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 4169649335500493925, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
+      propertyPath: _spawnRadiusInUnits
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 6900122044807294964, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
       propertyPath: PlayerKey.Id
@@ -2757,7 +2769,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1259888751}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a9dbedc102f2b554eb9f8f682b22ecf8, type: 3}
   m_Name: 
@@ -2771,7 +2783,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1259888751}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1d7eb1e63915f6a4187d02939b2602a4, type: 3}
   m_Name: 
@@ -3387,6 +3399,73 @@ MonoBehaviour:
   _interval: 1
   _initialDelay: 0
   _limit: -1
+--- !u!1 &1598069479
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1598069481}
+  - component: {fileID: 1598069480}
+  m_Layer: 0
+  m_Name: PLAYER_2_FACTION
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1598069480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1598069479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23c1c9378c0707c43a691c95eb08247a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MechBattle::ZE.MechBattle.FactionControllerSetupComponent
+  <PlayerKey>k__BackingField:
+    Id: 2
+  <ControlStrategies>k__BackingField:
+  - rid: 6282797627211849
+  - rid: 6282826518626378
+  references:
+    version: 2
+    RefIds:
+    - rid: 6282797627211849
+      type: {class: FreeUnitsAssignmentStrategy, ns: ZE.MechBattle.FactionControls, asm: MechBattle}
+      data:
+        _flags: 3
+        _searchRadiusTriangle: 10
+        _minUnitsCount: 8
+        _maxUnitsCount: 256
+    - rid: 6282826518626378
+      type: {class: HexCaptureStrategy, ns: ZE.MechBattle.FactionControls, asm: MechBattle}
+      data:
+        _targets:
+        - HexCoord:
+            x: -2
+            y: 2
+          Priority: 1
+--- !u!4 &1598069481
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1598069479}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: -294, y: 0, z: 592}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &1663343836
 GameObject:
   m_ObjectHideFlags: 0
@@ -4156,7 +4235,7 @@ Transform:
   m_GameObject: {fileID: 1938738084}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -292, y: 0, z: 88}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4178,6 +4257,7 @@ MonoBehaviour:
     Id: 1
   <ControlStrategies>k__BackingField:
   - rid: 6282797627211849
+  - rid: 6282826518626378
   references:
     version: 2
     RefIds:
@@ -4188,6 +4268,14 @@ MonoBehaviour:
         _searchRadiusTriangle: 10
         _minUnitsCount: 8
         _maxUnitsCount: 256
+    - rid: 6282826518626378
+      type: {class: HexCaptureStrategy, ns: ZE.MechBattle.FactionControls, asm: MechBattle}
+      data:
+        _targets:
+        - HexCoord:
+            x: -2
+            y: 4
+          Priority: 3
 --- !u!1001 &1938236582283688673
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4206,7 +4294,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2226561520213593192, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -76.2
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 2226561520213593192, guid: 0dc320bc3195e2a4894cbbc58599b7d4, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4275,3 +4363,4 @@ SceneRoots:
   - {fileID: 1938236582283688673}
   - {fileID: 1112687686}
   - {fileID: 1938738085}
+  - {fileID: 1598069481}

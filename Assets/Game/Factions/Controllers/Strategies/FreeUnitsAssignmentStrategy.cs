@@ -11,7 +11,7 @@ namespace ZE.MechBattle.FactionControls
         [SerializeField] private int _minUnitsCount;
         [SerializeField] private int _maxUnitsCount;
 
-        public void Apply(Entity entity, World world)
+        public void Apply(Entity entity, World world, PlayerKey playerKey)
         {
             var stash = world.GetStash<FreeUnitsStrategyComponent>();
             stash.Set(entity, new()
