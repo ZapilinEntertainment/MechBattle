@@ -14,7 +14,7 @@ namespace ZE.MechBattle.Develop
 
         private void Awake()
         {
-            _subscription = MessageBroker.Receive<RaycastCommand>().Subscribe(OnMessageReceived);
+            _subscription = StaticMessageBroker.Receive<RaycastCommand>().Subscribe(OnMessageReceived);
         }
 
         private void OnMessageReceived(RaycastCommand raycastCommand)
