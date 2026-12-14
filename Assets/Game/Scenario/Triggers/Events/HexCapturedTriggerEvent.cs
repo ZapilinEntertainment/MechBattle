@@ -1,9 +1,11 @@
+using System;
 using Unity.Mathematics;
 using UnityEngine;
 using VContainer;
 
 namespace ZE.MechBattle.Scenario
 {
+   
     internal class HexCapturedTriggerEvent : ITriggerEvent
     {
         private readonly int2 _hexCoord;
@@ -18,6 +20,7 @@ namespace ZE.MechBattle.Scenario
         public void Dispose() { }
     }
 
+    [Serializable]
     internal class HexCapturedEventData : ITriggerEventData 
     {
         [SerializeField] private int2 _hexCoord;

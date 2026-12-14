@@ -63,9 +63,9 @@ namespace ZE.MechBattle
 
         protected override void OnConditionMatched()
         {
-            var flag = new LocalPlayerVehicleAssignedFlag(Entity, _vehicleEntity);
-            _lifetimeTrackingManager.AddToEntityLifetime(Entity, _sceneFlags.AddTemporalFlag(flag));
-            
+            var vehicleAssignedFlag = new LocalPlayerVehicleAssignedFlag(Entity, _vehicleEntity);
+            _lifetimeTrackingManager.AddToEntityLifetime(Entity, _sceneFlags.AddTemporalFlag(vehicleAssignedFlag));
+
             _workersFactory
                 .AddWorkerToEntity<MechHeadRotationWorker>(_vehicleEntity)
                 .Start();

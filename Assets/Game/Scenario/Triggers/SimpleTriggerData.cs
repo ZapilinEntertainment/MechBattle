@@ -4,19 +4,20 @@ using UnityEngine;
 
 namespace ZE.MechBattle.Scenario
 {
+    [Serializable]
     internal class SimpleTriggerData : IScenarioTriggerData
     {
-        [SerializeField] private ITriggerConditionData _conditionData;
-        [SerializeField] private ITriggerActionData _actionData;
+        [SerializeReference] private ITriggerEventData _eventData;
+        [SerializeReference] private ITriggerActionData _actionData;
 
-        public IEnumerable<ITriggerEventData> Events => Array.Empty<ITriggerEventData>();
+        public IEnumerable<ITriggerConditionData> Conditions => Array.Empty<ITriggerConditionData>();
 
-        public IEnumerable<ITriggerConditionData> Conditions
+        public IEnumerable<ITriggerEventData> Events
         {
             get
             {
-                if (_conditionData != null)
-                    yield return _conditionData;
+                if (_eventData != null)
+                    yield return _eventData;
             }
         }
 

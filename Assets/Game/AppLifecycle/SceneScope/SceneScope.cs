@@ -14,11 +14,11 @@ namespace ZE.MechBattle
             base.Configure(builder);
             gameObject.name = nameof(SceneScope);
 
-            builder.Register<TimeController>(Lifetime.Scoped);
+            builder.Register<TimeController>(Lifetime.Singleton);
 
-            builder.Register<TransformAccessManager>(Lifetime.Scoped);
-            builder.Register<SceneFlagsManager>(Lifetime.Scoped);
-            builder.Register<RestorablesList>(Lifetime.Scoped);            
+            builder.Register<TransformAccessManager>(Lifetime.Singleton);
+            builder.Register<SceneFlagsManager>(Lifetime.Singleton);
+            builder.Register<RestorablesList>(Lifetime.Singleton);            
 
             RegisterStates(builder);            
 
@@ -39,9 +39,9 @@ namespace ZE.MechBattle
 
         private void RegisterStates(IContainerBuilder builder)
         {
-            builder.Register<SceneLoadingState>(Lifetime.Transient);
-            builder.Register<SceneGameState>(Lifetime.Transient);
-            builder.Register<SceneFailState>(Lifetime.Transient);
+            builder.Register<SceneLoadingState>(Lifetime.Singleton);
+            builder.Register<ISceneController, SceneGameState>(Lifetime.Singleton).AsSelf();
+            builder.Register<SceneFailState>(Lifetime.Singleton);
 
             builder.RegisterEntryPoint<SceneStateMachine>(Lifetime.Singleton);
 

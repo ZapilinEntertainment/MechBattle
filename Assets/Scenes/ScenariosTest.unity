@@ -4292,28 +4292,42 @@ MonoBehaviour:
   <PlayerKey>k__BackingField:
     Id: 0
   _triggers:
-  - rid: 6282865042784328
+  - rid: 6282936067555400
+  - rid: 6282936067555403
   references:
     version: 2
     RefIds:
-    - rid: 6282865042784328
-      type: {class: TriggerData, ns: ZE.MechBattle.Scenario, asm: ZE.MechBattle.Scenario}
+    - rid: 6282936067555400
+      type: {class: SimpleTriggerData, ns: ZE.MechBattle.Scenario, asm: ZE.MechBattle.Scenario}
       data:
-        _events:
-        - rid: 6282865042784329
-        _conditions: []
-        _actions:
-        - rid: 6282865042784330
-    - rid: 6282865042784329
+        _eventData:
+          rid: 6282936067555401
+        _actionData:
+          rid: 6282936067555402
+    - rid: 6282936067555401
       type: {class: HexCapturedEventData, ns: ZE.MechBattle.Scenario, asm: ZE.MechBattle.Scenario}
       data:
-        HexCoord:
+        _hexCoord:
           x: -2
           y: 4
-    - rid: 6282865042784330
+    - rid: 6282936067555402
       type: {class: EndGameActionData, ns: ZE.MechBattle.Scenario, asm: ZE.MechBattle.Scenario}
       data:
         _endMode: 1
+    - rid: 6282936067555403
+      type: {class: SimpleTriggerData, ns: ZE.MechBattle.Scenario, asm: ZE.MechBattle.Scenario}
+      data:
+        _eventData:
+          rid: 6282936067555404
+        _actionData:
+          rid: 6282936067555405
+    - rid: 6282936067555404
+      type: {class: PlayerVehicleDestroyedEventData, ns: ZE.MechBattle.Scenario, asm: ZE.MechBattle.Scenario}
+      data: 
+    - rid: 6282936067555405
+      type: {class: EndGameActionData, ns: ZE.MechBattle.Scenario, asm: ZE.MechBattle.Scenario}
+      data:
+        _endMode: 0
 --- !u!1001 &1938236582283688673
 PrefabInstance:
   m_ObjectHideFlags: 0

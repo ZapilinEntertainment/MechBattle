@@ -2,9 +2,15 @@ namespace ZE.MechBattle.Scenario
 {
     internal class ScenarioTrigger : IScenarioTrigger
     {
+        private readonly IEventSignaller _eventSignaller;
+        private readonly IConditionSignaller _conditionSignaller;
+        private readonly ITriggerAction[] _actions;
+
         public ScenarioTrigger(IEventSignaller eventSignaller, IConditionSignaller conditionSignaller, params ITriggerAction[] actions)
         {
-            throw new System.NotImplementedException();
+            _eventSignaller = eventSignaller;
+            _conditionSignaller = conditionSignaller;
+            _actions = actions;
         }
 
 
@@ -25,7 +31,16 @@ namespace ZE.MechBattle.Scenario
 
         public TriggerUpdateResult Update(float deltaTime)
         {
-            throw new System.NotImplementedException();
+            if (!_eventSignaller.IsInvoked || !_conditionSignaller.IsConditionMet)
+                return TriggerUpdateResult.ContinueExecution;
+
+            var resultMask = TriggerUpdateResult.ContinueExecution;
+            foreach (var action in _actions)
+            {
+                resultMask |= action.Execute();
+            }
+
+            return resultMask;
         }
     }
 }

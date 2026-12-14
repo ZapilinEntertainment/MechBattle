@@ -4,7 +4,8 @@ namespace ZE.MechBattle.GameStates
     {
         Loading,
         Game,
-        Fail
+        Fail,
+        Victory,
     }
 
     public class SceneStateMachine : GameStateMachineBase<SceneStateKey>

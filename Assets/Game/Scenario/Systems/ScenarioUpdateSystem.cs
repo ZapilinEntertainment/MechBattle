@@ -24,7 +24,7 @@ namespace ZE.MechBattle.Ecs {
             
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
             var stopAllScenarios = false;
             var listCheckRequired = false;
