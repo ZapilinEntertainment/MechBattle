@@ -73,9 +73,9 @@ namespace ZE.MechBattle.FactionControls {
             _squadDataArray = new NativeList<SquadData>(initialCapacity: 32, Allocator.Persistent);
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused || _strategiesFilter.IsEmpty() || _squadsFilter.IsEmpty())
+            if (_strategiesFilter.IsEmpty() || _squadsFilter.IsEmpty())
                 return;
 
             var playerTargetsMask = PrepareTargetsList();           

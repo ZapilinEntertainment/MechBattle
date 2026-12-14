@@ -51,10 +51,8 @@ namespace ZE.MechBattle.Ecs
             _rotations = World.GetStash<RotationComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused) return;
-
             AimTowers();
             AimBarrels();            
         }

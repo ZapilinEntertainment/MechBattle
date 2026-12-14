@@ -63,7 +63,12 @@ namespace ZE.MechBattle.Ecs {
                 OnJobApplied();                
             }
 
-            if (IsPaused || _filter.IsEmpty() || !_activeJobHandle.IsCompleted)
+            base.OnUpdate(deltaTime);
+        }
+
+        protected override void UnpausedUpdate(float deltaTime) 
+        {
+            if (_filter.IsEmpty() || !_activeJobHandle.IsCompleted)
                 return;
 
             TryLaunchNextJob();

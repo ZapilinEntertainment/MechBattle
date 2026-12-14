@@ -48,9 +48,9 @@ namespace ZE.MechBattle.Ecs {
             _cellHeights = World.GetStash<CellHeightComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused || _nextPositionsFilter.IsEmpty()) 
+            if (_nextPositionsFilter.IsEmpty()) 
                 return;
 
             var nextPositionsNativeFilter = _nextPositionsFilter.AsNative();

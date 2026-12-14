@@ -26,9 +26,9 @@ namespace ZE.MechBattle.Ecs {
             _moveSpeed = World.GetStash<MoveSpeedComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused || _filter.IsEmpty())
+            if (_filter.IsEmpty())
                 return;
 
             var gravityVector = deltaTime * _gravity;

@@ -61,11 +61,8 @@ namespace ZE.MechBattle.Ecs {
             _playermaskIgnorationComponents = World.GetStash<IgnoreUnitsCollisionByPlayermaskComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return; 
-
             if (_filter.IsNotEmpty())
             {
                 var count = 0;

@@ -36,11 +36,8 @@ namespace ZE.MechBattle.Ecs {
             _barrelComponents = World.GetStash<WeaponBarrelComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             foreach (var weaponEntity in _filter)
             {
                 var towerComponent = _towerComponents.Get(weaponEntity, out var haveTower);

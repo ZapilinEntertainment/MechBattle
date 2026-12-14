@@ -19,7 +19,13 @@ namespace ZE.MechBattle.Ecs {
 
         public abstract void OnAwake();
 
-        public abstract void OnUpdate(float deltaTime) ;
+        public virtual void OnUpdate(float deltaTime)
+        {
+            if (!IsPaused)
+                UnpausedUpdate(deltaTime);
+        }
+
+        protected abstract void UnpausedUpdate(float deltaTime);
 
         public void Dispose()
         {

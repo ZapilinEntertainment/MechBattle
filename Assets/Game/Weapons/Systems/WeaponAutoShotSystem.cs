@@ -32,7 +32,7 @@ namespace ZE.MechBattle.Ecs
             _aimPrecisions = World.GetStash<AimPrecisionComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
             foreach (var weaponEntity in _filter)
             {

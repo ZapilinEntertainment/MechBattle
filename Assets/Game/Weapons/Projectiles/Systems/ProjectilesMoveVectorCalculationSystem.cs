@@ -29,11 +29,8 @@ namespace ZE.MechBattle.Ecs {
             _moveVectors = World.GetStash<ProjectileMoveVectorComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused) 
-                return;
-
             foreach (var entity in _filter)
             {
                 var dir = _moveSpeed.Get(entity).Value * deltaTime * _transformAspectHandler.GetForward(entity);
