@@ -18,7 +18,7 @@ namespace ZE.MechBattle.Ecs {
 
         public override void OnAwake() { }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
             _movementMap.ApplyActualMovementData();
         }

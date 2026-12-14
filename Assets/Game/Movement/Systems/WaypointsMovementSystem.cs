@@ -34,11 +34,8 @@ namespace ZE.MechBattle.Ecs {
             _nextPositionComponent = World.GetStash<NextPositionComponent>();
         }
 
-        public override void OnUpdate(float deltaTime) 
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             foreach (var entity in _moveFilter)
             {
                 var waypointPosition = _waypoints.Get(entity).WorldPos;

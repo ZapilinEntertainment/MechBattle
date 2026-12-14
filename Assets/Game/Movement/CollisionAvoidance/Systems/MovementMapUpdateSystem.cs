@@ -105,11 +105,8 @@ namespace ZE.MechBattle.Ecs {
             _waypointTargets = World.GetStash<WaypointMoveTargetComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             // note: parallel jobs not possible - we're reading and writing from new movement map
             // however cells map is preparing in parallel mode, so it is parallelHashMap
 

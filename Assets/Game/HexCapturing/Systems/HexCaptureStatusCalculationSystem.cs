@@ -59,9 +59,9 @@ namespace ZE.MechBattle.Ecs {
             _hexComponents = World.GetStash<HexComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused || _captureUnitsFilter.IsEmpty() || _hexEntitiesFilter.IsEmpty())
+            if (_captureUnitsFilter.IsEmpty() || _hexEntitiesFilter.IsEmpty())
                 return;
 
             CalculatePlayerCaptureValues();

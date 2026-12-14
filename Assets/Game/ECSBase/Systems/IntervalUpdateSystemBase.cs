@@ -20,11 +20,8 @@ namespace ZE.MechBattle.Ecs {
             Stash = World.GetStash<T>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             foreach (var entity in _filter)
             {
                 ref var component = ref Stash.Get(entity);

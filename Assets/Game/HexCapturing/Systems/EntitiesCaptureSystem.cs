@@ -38,11 +38,11 @@ namespace ZE.MechBattle.Ecs {
             _hexCoords = World.GetStash<HexCoordComponent>();
             _hexCaptureState = World.GetStash<HexCaptureStateComponent>();
         }
-       
 
-        public override void OnUpdate(float deltaTime)
+
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused || _recaptureHexFilter.IsEmpty())
+            if (_recaptureHexFilter.IsEmpty())
                 return;
 
             foreach (var hexEntity in _recaptureHexFilter)

@@ -43,11 +43,8 @@ namespace ZE.MechBattle.Ecs
             _hexCoordComponents = World.GetStash<HexCoordComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             foreach (var entity in _regularPathsFilter)
             {
                 ref var progressionComponent = ref _progression.Get(entity);

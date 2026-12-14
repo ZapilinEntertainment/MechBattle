@@ -35,11 +35,8 @@ namespace ZE.MechBattle.Ecs {
             _aims = World.GetStash<LocalTargetRotationComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             foreach (var towerEntity in _idleTowerWeaponsFilter)
             {
                 _aims.Set(towerEntity, new() { Value = quaternion.identity });

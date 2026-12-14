@@ -57,9 +57,9 @@ namespace ZE.MechBattle.Ecs
             _cooldowns = World.GetStash<ClosestTargetSearchCooldownComponent>();
         }
 
-        public override void OnUpdate(float deltaTime) 
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (!_navigationMap.IsInitialized || IsPaused)
+            if (!_navigationMap.IsInitialized)
                 return;
 
             var commitRequired = false;

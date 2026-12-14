@@ -68,9 +68,9 @@ namespace ZE.MechBattle.Ecs {
             _rules = new(FactionConstants.MAX_PLAYERS, Allocator.Persistent);
         }
 
-        public override void OnUpdate(float deltaTime) 
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused || _strategiesFilter.IsEmpty() || _freeUnitsFilter.IsEmpty())
+            if (_strategiesFilter.IsEmpty() || _freeUnitsFilter.IsEmpty())
                 return;
 
             for (var i = 0; i < _rules.Length; i++)

@@ -24,11 +24,8 @@ namespace ZE.MechBattle.Ecs {
             _waypoints = World.GetStash<WaypointMoveTargetComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             foreach (var entity in _filter)
             {
                 var waypointPosition = _waypoints.Get(entity).WorldPos;

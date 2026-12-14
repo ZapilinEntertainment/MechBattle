@@ -46,11 +46,8 @@ namespace ZE.MechBattle.Ecs {
             _updateComponents = World.GetStash<TransformUpdateComponent>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             foreach (var entity in _unlimitedRotationsFilter)
             {
                 var targetRotation = _localTargetRotations.Get(entity).Value;

@@ -26,11 +26,8 @@ namespace ZE.MechBattle.Ecs {
             _stash = World.GetStash<WeaponFireTag>();
         }
 
-        public override void OnUpdate(float deltaTime)
+        protected override void UnpausedUpdate(float deltaTime)
         {
-            if (IsPaused)
-                return;
-
             foreach (var weaponEntity in _filter)
             {
                 _completenessHandler.OnWeaponShot(weaponEntity);
