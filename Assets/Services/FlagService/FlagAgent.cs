@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using R3;
 
 namespace ZE.Flags
@@ -13,11 +12,12 @@ namespace ZE.Flags
         void AddFlag(IFlag flag);
         void RemoveFlag(IFlag flag);
         IDisposable Subscribe(Action<bool> onNext);
-
+        IReadOnlyCollection<IFlag> Flags { get; }
     }
 
     public class FlagAgent<T> : IFlagAgent where T : IFlag
     {
+        public IReadOnlyCollection<IFlag> Flags => _flags;
         public ReadOnlyReactiveProperty<bool> FlagActiveProperty => _isFlagActiveProperty;
         private readonly HashSet<IFlag> _flags = new();
         private readonly ReactiveProperty<bool> _isFlagActiveProperty = new(false);

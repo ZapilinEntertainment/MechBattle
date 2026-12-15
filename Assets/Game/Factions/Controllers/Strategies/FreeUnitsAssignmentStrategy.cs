@@ -1,9 +1,11 @@
 using Scellecs.Morpeh;
+using System;
 using UnityEngine;
 using ZE.MechBattle.Ecs;
 
 namespace ZE.MechBattle.FactionControls
 {
+    [Serializable]
     public class FreeUnitsAssignmentStrategy : IFactionControlStrategy
     {
         [SerializeField] private FreeUnitsActionsFlag _flags;

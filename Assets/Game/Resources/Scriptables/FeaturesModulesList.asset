@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: FeaturesModulesList
   m_EditorClassIdentifier: MechBattle::FeaturesModulesList
   _modules:
+  - rid: 6282958328037448
   - rid: 6586387193149522008
   - rid: 2151671048505917511
   - rid: 6586387193149522013
@@ -32,11 +33,18 @@ MonoBehaviour:
   - rid: 3291161655197827143
   - rid: 2151671056233398343
   - rid: 2151671071835684935
+  - rid: 6282846015324232
   references:
     version: 2
     RefIds:
     - rid: 6282664940666952
       type: {class: CollidersFeatureModule, ns: ZE.MechBattle, asm: MechBattle}
+      data: 
+    - rid: 6282846015324232
+      type: {class: ScenarioFeatureModule, ns: ZE.MechBattle.Scenario, asm: ZE.MechBattle.Scenario}
+      data: 
+    - rid: 6282958328037448
+      type: {class: MainModule, ns: ZE.MechBattle, asm: MechBattle}
       data: 
     - rid: 1846645460064796744
       type: {class: ViewFeatureModule, ns: ZE.MechBattle, asm: MechBattle}

@@ -44,7 +44,7 @@ namespace ZE.MechBattle.Develop
 
         private void Start()
         {
-            _subscription = MessageBroker.Receive<DrawPointMessage>().Subscribe(msg => AddPoint(msg.Pos, msg.Text));
+            _subscription = StaticMessageBroker.Receive<DrawPointMessage>().Subscribe(msg => AddPoint(msg.Pos, msg.Text));
         }
 
         private void OnDestroy()

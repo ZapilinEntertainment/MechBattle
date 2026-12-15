@@ -15,6 +15,7 @@ namespace ZE.MechBattle
         private readonly LevelSettingsObject _levelSettings;
         private readonly FactionHandler _factionHandler;
         private readonly MechCreateRequestsFactory _mechCreateRequestsFactory;
+        private readonly PlayerConfigsList _playerConfigsList;
         private Entity _vehicleEntity;
 
         [Inject]
@@ -26,7 +27,8 @@ namespace ZE.MechBattle
 
             LevelSettingsObject levelObject,
             FactionHandler factionHandler,
-            MechCreateRequestsFactory mechCreateRequestsFactory) : base(world)
+            MechCreateRequestsFactory mechCreateRequestsFactory,
+            PlayerConfigsList playerConfigsList) : base(world)
         {
             _sceneFlags = sceneFlags;
             _lifetimeTrackingManager = lifetimeTrackingManager;
@@ -36,12 +38,14 @@ namespace ZE.MechBattle
             _levelSettings = levelObject;
             _mechCreateRequestsFactory = mechCreateRequestsFactory;
 
+            _playerConfigsList = playerConfigsList;
+
             _viewLoadRequests = world.GetStash<ViewLoadRequestComponent>();
         }
 
         public void Initialize()
         {
-            var localPlayerSpawn = _levelSettings.GetSpawnPoint(GameConstants.LOCAL_PLAYER_KEY).ToRigidTransform();
+            var localPlayerSpawn = _levelSettings.GetSpawnPoint(_playerConfigsList.LocalPlayerKey).ToRigidTransform();
             var localPlayerEntity = _factionHandler.GetLocalPlayerEntity();
 
             // create mech for player
@@ -63,9 +67,9 @@ namespace ZE.MechBattle
 
         protected override void OnConditionMatched()
         {
-            var flag = new LocalPlayerVehicleAssignedFlag(Entity, _vehicleEntity);
-            _lifetimeTrackingManager.AddToEntityLifetime(Entity, _sceneFlags.AddTemporalFlag(flag));
-            
+            var vehicleAssignedFlag = new LocalPlayerVehicleAssignedFlag(Entity, _vehicleEntity);
+            _lifetimeTrackingManager.AddToEntityLifetime(Entity, _sceneFlags.AddTemporalFlag(vehicleAssignedFlag));
+
             _workersFactory
                 .AddWorkerToEntity<MechHeadRotationWorker>(_vehicleEntity)
                 .Start();

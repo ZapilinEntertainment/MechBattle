@@ -1,8 +1,6 @@
 using Scellecs.Morpeh;
-using System;
 using System.Collections.Generic;
 using Unity.IL2CPP.CompilerServices;
-using Unity.Mathematics;
 using UnityEngine;
 using VContainer;
 using ZE.MechBattle.Views;
@@ -11,7 +9,7 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
     [Il2CppSetOption(Option.ArrayBoundsChecks, false)]
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
-    public sealed class VirtualViewsRenderSystem : ISystem 
+    public sealed class VirtualViewsRenderSystem : ILateSystem 
     {
 
         public World World { get; set;}

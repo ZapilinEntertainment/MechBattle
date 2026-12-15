@@ -74,8 +74,11 @@ namespace ZE.MechBattle.Ecs {
 
         protected override void OnEntityPathCalculated(Entity entity, HexPortalsPath path)
         {
-            if (path.Points.Length == 0)
+            if ((path?.Points?.Length ?? 0) == 0)
+            {
                 OnEntityPathFailed(entity, path);
+                return;
+            }                
 
             var firstPortalId = path.Points[0];
             _progressionComponents.Add(entity, new(path.NodesCount, _navHandler.GetTargetHexCoord(entity, firstPortalId)));

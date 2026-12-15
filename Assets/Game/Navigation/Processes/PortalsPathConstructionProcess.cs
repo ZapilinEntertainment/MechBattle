@@ -90,29 +90,6 @@ namespace ZE.MechBattle.Navigation
 
         protected override void DisposeResources()
         {
-#if UNITY_EDITOR
-            if (EditorPlaymodeLifetimeObject.IsQuitting)
-            {
-                try
-                {
-                    FinalDispose();
-                }
-                catch
-                {
-                    // ignore it
-                }
-                finally
-                {
-                }
-            }
-                return;
-#else
-            FinalDispose();
-#endif
-        }
-
-        private void FinalDispose()
-        {
             _calculateDistancesProcess.Dispose();
             _resultingPath.Dispose();
             Output.Dispose();

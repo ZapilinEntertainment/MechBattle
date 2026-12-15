@@ -28,7 +28,6 @@ namespace ZE.MechBattle.FactionControls {
         private Filter _squadsFilter;
         private Stash<HexCaptureStrategyComponent> _captureStrategies;
         private Stash<PlayerAffiliationComponent> _affiliations;
-        private Stash<HexCaptureStateComponent> _hexCaptureStates;
         private Stash<HexCoordComponent> _hexCoords;
         private Stash<SquadComponent> _squadComponents;
 
@@ -38,13 +37,19 @@ namespace ZE.MechBattle.FactionControls {
 
         private readonly IEntitiesNavigationMap _navigationMap;
         private readonly SquadDecreeHandler _squadDecreeHandler;
+        private readonly HexCaptureHandler _captureHandler;
 
         
 
-        public HexCaptureStrategyCalculationSystem(SceneFlagsManager flags, IEntitiesNavigationMap navigationMap, SquadDecreeHandler squadDecreeHandler) : base(flags)
+        public HexCaptureStrategyCalculationSystem(
+            SceneFlagsManager flags, 
+            IEntitiesNavigationMap navigationMap, 
+            SquadDecreeHandler squadDecreeHandler,
+            HexCaptureHandler hexCaptureHandler) : base(flags)
         {
             _navigationMap = navigationMap;
             _squadDecreeHandler = squadDecreeHandler;
+            _captureHandler = hexCaptureHandler;
         }
 
         public override void OnAwake()
@@ -60,7 +65,6 @@ namespace ZE.MechBattle.FactionControls {
 
             _captureStrategies = World.GetStash<HexCaptureStrategyComponent>();
             _affiliations = World.GetStash<PlayerAffiliationComponent>();
-            _hexCaptureStates = World.GetStash<HexCaptureStateComponent>();
             _hexCoords = World.GetStash<HexCoordComponent>();
             _squadComponents = World.GetStash<SquadComponent>();
 
@@ -127,11 +131,7 @@ namespace ZE.MechBattle.FactionControls {
                 var playerKey = _affiliations.Get(strategyEntity).PlayerKey;
                 var targetData = _captureStrategies.Get(strategyEntity);
 
-                if (!_navigationMap.TryGetHexEntity(targetData.HexCoord, out var hexEntity))
-                    continue;
-
-                var captureState = _hexCaptureStates.Get(hexEntity);
-                if (captureState.ControllingPlayerId == playerKey.Id)
+                if (!_captureHandler.IsHexHostileToPlayer(targetData.HexCoord, playerKey))
                     continue;
 
                 playerTargetsMask |= (1 << playerKey.Id);

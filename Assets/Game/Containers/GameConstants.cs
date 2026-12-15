@@ -9,8 +9,6 @@ namespace ZE.MechBattle
         public const int MAX_MONO_VIEWS_COUNT = 16000;
         public const int MAX_EXPLOSIONS_PER_FRAME = 64;
 
-        public static readonly PlayerKey LOCAL_PLAYER_KEY = new(1);
-
         public const int SQUAD_GUARD_RADIUS = 1; // in hexes
 
         public const float SPHERE_COLLIDER_DISABLE_DISTANCE_CF = 250f;

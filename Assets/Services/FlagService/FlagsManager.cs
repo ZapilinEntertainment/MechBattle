@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Linq;
 using R3;
-using ZE.Flags;
 
 namespace ZE.Flags
 {
@@ -70,6 +69,22 @@ namespace ZE.Flags
             if (!_agents.TryGetValue(type, out var agent))
                 return default;
             return (agent as FlagAgent<T>).GetFirstFlag();
+        }
+
+        public T[] GetFlagsSnapshot<T>() where T : IFlag
+        {
+            var type = typeof(T);
+            if (!_agents.TryGetValue(type, out var agent))
+                return Array.Empty<T>();
+
+            var existingFlags = agent.Flags;
+            var flagSnapshot = new T[existingFlags.Count];
+            var i = 0;
+            foreach (var flag in existingFlags)
+            {
+                flagSnapshot[i++] = (T)flag;
+            }
+            return flagSnapshot;
         }
 
         public void Dispose()

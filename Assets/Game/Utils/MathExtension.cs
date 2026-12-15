@@ -6,6 +6,10 @@ using System.Runtime.CompilerServices;
 public static class MathExtensions
 {
     [BurstCompile]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool HasFlag(this int mask, int flag) => (mask & flag) == flag;
+
+    [BurstCompile]
     public static quaternion GetLimitedNormalizedRotation(float2 normalizedRotationLerpValue, float2 limits)
     {
         normalizedRotationLerpValue = math.clamp(normalizedRotationLerpValue, 0f, 1f);
