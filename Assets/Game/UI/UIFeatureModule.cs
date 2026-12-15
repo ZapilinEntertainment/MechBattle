@@ -34,7 +34,8 @@ namespace ZE.MechBattle
 
         public IWindowBinder GetWindowBinder()
         {
-            return new WindowBinder<UIFailWindow>();
+            // todo: replace to labels
+            return new CompositeWindowBinder(new WindowBinder<UIFailWindow>(), new WindowBinder<UIVictoryWindow>());
         }
 
         private async Awaitable LoadAllFeatureWindowsAsync(IObjectResolver resolver)

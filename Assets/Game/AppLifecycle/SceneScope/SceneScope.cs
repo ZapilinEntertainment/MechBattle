@@ -47,6 +47,7 @@ namespace ZE.MechBattle
             builder.RegisterEntryPoint<SceneStateMachine>(Lifetime.Singleton);
 
             builder.Register<UIFailWindowWorker>(Lifetime.Transient);
+            builder.Register<UIVictoryWindowWorker>(Lifetime.Transient);
         }
     }
 }

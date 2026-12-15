@@ -139,6 +139,11 @@ MonoBehaviour:
     - Material
     - SessionPreload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dbb396dede0eb2f40bc654c37a53f5e4
+    m_Address: ui_victory_window
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: df3775a601cf7fa4fa93587957d03007
     m_Address: tank_projectile_vview
     m_ReadOnly: 0

@@ -35,13 +35,13 @@ namespace ZE.MechBattle.GameStates
             _worker = null;
         }
 
-        private void OnOptionSelected(GameFailOption option)
+        private void OnOptionSelected(SceneFailOption option)
         {
             _activeCompositeDisposable.Clear();
-            if (option == GameFailOption.Restart)
+            if (option == SceneFailOption.Restart)
             {
 #if UNITY_EDITOR
-                UnityEngine.Debug.Log("restart game");
+                UnityEngine.Debug.Log("fail - restart game");
 #endif
                 RequestStateMachineStatusChange(StateMachineStatus.RestartRequired);
             }

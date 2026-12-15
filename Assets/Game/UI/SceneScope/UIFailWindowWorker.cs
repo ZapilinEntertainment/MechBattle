@@ -7,7 +7,7 @@ namespace ZE.MechBattle
 {
     public class UIFailWindowWorker : Worker
     {
-        public Observable<GameFailOption> FailOptionSelectedProperty { get; private set; }
+        public Observable<SceneFailOption> FailOptionSelectedProperty { get; private set; }
         
         private UIFailWindow _uiWindow;
         private readonly WindowsManager _windowsManager;
