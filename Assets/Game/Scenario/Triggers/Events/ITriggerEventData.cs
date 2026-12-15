@@ -4,7 +4,7 @@ namespace ZE.MechBattle.Scenario
 {
     public interface ITriggerEventData
     {
-        ITriggerEvent Instantiate(IObjectResolver resolver);
+        ITriggerEvent Instantiate(TriggerConstructionProtocol constructionProtocol, IObjectResolver resolver);
     
     }
 }

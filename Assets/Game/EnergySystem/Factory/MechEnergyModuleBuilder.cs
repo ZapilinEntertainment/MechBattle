@@ -18,6 +18,7 @@ namespace ZE.MechBattle
         private readonly Stash<AdrenalineComponent> _adrenalineComponents;
         private readonly Stash<HealthComponent> _health;
         private readonly Stash<EnergyGridModeComponent> _gridModeComponents;
+        private readonly Stash<LifetimeBindComponent> _lifetimeBinds;
 
         [Inject]
         public MechEnergyModuleBuilder(EnergyCellsFactory energyCellsFactory, World world, ParentingRelationsApplier parentingRelationsApplier)
@@ -34,6 +35,8 @@ namespace ZE.MechBattle
 
             _health = _world.GetStash<HealthComponent>();
             _gridModeComponents = _world.GetStash<EnergyGridModeComponent>();
+
+            _lifetimeBinds = _world.GetStash<LifetimeBindComponent>();
         }
 
         public void Build(Entity mechEntity, IPartitionsList partitionsList, MechConfig mechConfig)
@@ -68,6 +71,7 @@ namespace ZE.MechBattle
             _reactorComponents.Set(ReactorEntity, new(reactorConfig));
             _health.Set(ReactorEntity, new(reactorConfig.HealthPoints));
             _gridModeComponents.Set(ReactorEntity, EnergyGridModeComponent.CreatePartitionsModeComponent(mechEntity));
+            _lifetimeBinds.Add(ReactorEntity, new(mechEntity));
             return ReactorEntity;
         }
     

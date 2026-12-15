@@ -16,17 +16,27 @@ namespace ZE.MechBattle.Scenario
 
         public void Dispose()
         {
-            throw new System.NotImplementedException();
+            _eventSignaller.Dispose();
+            _conditionSignaller.Dispose();
+            foreach (var action in _actions)
+                action.Dispose();
         }
 
-        public void Start()
+        public void Start() 
         {
-            throw new System.NotImplementedException();
+            _eventSignaller.Start();
+            _conditionSignaller.Start();
+            foreach (var action in _actions)
+                action.Start();
         }
 
-        public void Stop()
+
+        public void Stop() 
         {
-            throw new System.NotImplementedException();
+            _eventSignaller.Stop();
+            _conditionSignaller.Stop();
+            foreach (var action in _actions)
+                action.Stop();
         }
 
         public TriggerUpdateResult Update(float deltaTime)

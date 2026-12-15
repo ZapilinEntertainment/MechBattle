@@ -1,8 +1,10 @@
+using System;
 using UnityEngine;
 using VContainer;
 
 namespace ZE.MechBattle.Scenario
 {
+    [Serializable]
     internal class EndGameActionData : ITriggerActionData
     {
         [SerializeField] private SceneEndMode _endMode;
@@ -10,7 +12,7 @@ namespace ZE.MechBattle.Scenario
         ITriggerAction ITriggerActionData.Instantiate(IObjectResolver resolver) => new EndGameAction(_endMode, resolver.Resolve<SceneFlagsManager>());
     }
 
-    internal class EndGameAction : ITriggerAction
+    internal class EndGameAction : OneShotTriggerAction
     {
         private readonly SceneEndMode _endMode;
         private readonly SceneFlagsManager _sceneFlagsManager;
@@ -21,12 +23,11 @@ namespace ZE.MechBattle.Scenario
             _sceneFlagsManager = sceneFlagsManager;
         }
 
-        public void Dispose() { }
-
-        public TriggerUpdateResult Execute()
+        public override bool TryActivate(out TriggerUpdateResult result)
         {
             _sceneFlagsManager.AddFlag(new SceneEndFlag(_endMode));
-            return TriggerUpdateResult.StopAllScenarios;
+            result = TriggerUpdateResult.StopAllScenarios;
+            return true;
         }
     }
 }

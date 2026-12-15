@@ -17,6 +17,7 @@ namespace ZE.MechBattle.GameStates
             AddState<SceneLoadingState>(SceneStateKey.Loading);
             AddState<SceneGameState>(SceneStateKey.Game);
             AddState<SceneFailState>(SceneStateKey.Fail);
+            AddState<SceneVictoryState>(SceneStateKey.Victory);
         }
     }
 }

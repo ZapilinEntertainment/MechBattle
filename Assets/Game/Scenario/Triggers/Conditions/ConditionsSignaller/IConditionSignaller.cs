@@ -1,6 +1,8 @@
+using System;
+
 namespace ZE.MechBattle.Scenario
 {
-    public interface IConditionSignaller
+    public interface IConditionSignaller : ITriggerElement
     {
         bool IsConditionMet { get; }
     

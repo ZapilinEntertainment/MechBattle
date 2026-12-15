@@ -42,6 +42,7 @@ namespace ZE.MechBattle
             builder.Register<SceneLoadingState>(Lifetime.Singleton);
             builder.Register<ISceneController, SceneGameState>(Lifetime.Singleton).AsSelf();
             builder.Register<SceneFailState>(Lifetime.Singleton);
+            builder.Register<SceneVictoryState>(Lifetime.Singleton);
 
             builder.RegisterEntryPoint<SceneStateMachine>(Lifetime.Singleton);
 

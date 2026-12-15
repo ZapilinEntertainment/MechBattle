@@ -9,7 +9,7 @@ namespace ZE.MechBattle.Scenario
     {
         private readonly TriggersFactory _triggersFactory;
         private readonly LifetimeTrackingManager _lifetimeTrackingManager;
-        private readonly PlayerTriggersList _triggersList;
+        private readonly PlayerTriggersList _playerTriggers;
         private readonly IPlayersList _playersList;
 
         [Inject]
@@ -17,12 +17,12 @@ namespace ZE.MechBattle.Scenario
             TriggersFactory triggersFactory, 
             IPlayersList playersList, 
             LifetimeTrackingManager lifetimeTrackingManager,
-            PlayerTriggersList triggersList)
+            PlayerTriggersList playerTriggers)
         {
             _triggersFactory = triggersFactory;
             _playersList = playersList;
             _lifetimeTrackingManager = lifetimeTrackingManager;
-            _triggersList = triggersList;
+            _playerTriggers = playerTriggers;
         }
 
         public void PostInitialize()
@@ -31,11 +31,12 @@ namespace ZE.MechBattle.Scenario
             if ((scenarios?.Length ?? 0) == 0)
                 return;
 
+            var playerTriggers = _playerTriggers;
             foreach (var scenarioConfig in scenarios)
             {
                 var playerKey = scenarioConfig.PlayerKey;
                 var playerEntity = _playersList.GetPlayerEntity(playerKey);
-                var triggersList = _triggersList.GetOrCreateTriggersList(playerKey);
+                var triggersList = playerTriggers.GetOrCreateTriggersList(playerKey);
 
                 foreach (var triggerData in scenarioConfig.Triggers)
                 {
@@ -44,12 +45,12 @@ namespace ZE.MechBattle.Scenario
                 }
 
 
-                _lifetimeTrackingManager.AddToEntityLifetime(playerEntity, Disposable.Create(() => _triggersList.Remove(playerKey)));
+                _lifetimeTrackingManager.AddToEntityLifetime(playerEntity, Disposable.Create(() => playerTriggers.RemoveAllPlayerTriggers(playerKey)));
             }
 
-            foreach (var triggerList in _triggersList.Values)
+            foreach (var triggerListKvp in _playerTriggers)
             {
-                foreach (var trigger in triggerList)
+                foreach (var trigger in triggerListKvp.Value)
                 {
                     trigger.Start();
                 }

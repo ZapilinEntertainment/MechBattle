@@ -24,6 +24,7 @@ namespace ZE.MechBattle.Ecs
             installer.AddSystem<TransformsSyncSystem>(SystemGroupOrder.TransformUpdates2);
 
             installer.AddSystem<EntityDestructionDelaySystem>(SystemGroupOrder.DisposeTagsSharing);
+            installer.AddSystem<LifetimeBindCheckSystem>(SystemGroupOrder.DisposeTagsSharing);
             installer.AddSystem<HierarchyDisposeSyncSystem>(SystemGroupOrder.DisposeTagsSharing);
 
             installer.AddSystem<ViewDestroyEffectSystem>(SystemGroupOrder.DisposedObjectsOperations);            

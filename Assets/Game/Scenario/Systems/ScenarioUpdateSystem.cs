@@ -57,7 +57,7 @@ namespace ZE.MechBattle.Ecs {
 
                 if (_clearList.Count != 0)
                 {
-                    var elementsCount = _allTriggersList.RemovePlayerTriggersByList(playerKey, _clearList);
+                    var elementsCount = _allTriggersList.RemoveSelectedTriggers(playerKey, _clearList);
                     _clearList.Clear();
                     listCheckRequired |= elementsCount == 0;
                 }

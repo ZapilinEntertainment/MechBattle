@@ -1,14 +1,16 @@
 using System;
 using VContainer;
 using VContainer.Unity;
+using ZE.MechBattle.Ecs;
 
 namespace ZE.MechBattle.Scenario
 {
     [Serializable]
-    public class ScenarioFeatureModule : IFeatureModule, ISceneFeatureScopeInstaller
+    public class ScenarioFeatureModule : EcsFeatureModule<ScenarioSystemsInstallQueue>, ISceneFeatureScopeInstaller
     {
-        public void SceneScopeInstall(IContainerBuilder builder)
+        public override void SceneScopeInstall(IContainerBuilder builder)
         {
+            base.SceneScopeInstall(builder);
             builder.Register<TriggerEventsApplier>(Lifetime.Singleton);
             builder.Register<TriggerConditionsApplier>(Lifetime.Singleton);
             builder.Register<TriggerActionsApplier>(Lifetime.Singleton);
@@ -18,5 +20,7 @@ namespace ZE.MechBattle.Scenario
 
             builder.RegisterEntryPoint<ScenarioTriggersInitializer>();
         }
+
+        protected override ScenarioSystemsInstallQueue CreateQueue() => new();
     }
 }

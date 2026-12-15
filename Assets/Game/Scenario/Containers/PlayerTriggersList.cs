@@ -1,27 +1,38 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace ZE.MechBattle.Scenario
 {
-    internal class PlayerTriggersList : Dictionary<PlayerKey, List<IScenarioTrigger>>, IDisposable
+    internal class PlayerTriggersList : IDisposable, IEnumerable<KeyValuePair<PlayerKey, IReadOnlyCollection<IScenarioTrigger>>>
     {
+        public IEnumerator<KeyValuePair<PlayerKey, IReadOnlyCollection<IScenarioTrigger>>> GetEnumerator()
+        {
+            foreach (var kvp in _playerTriggers)
+                yield return new KeyValuePair<PlayerKey, IReadOnlyCollection<IScenarioTrigger>>(kvp.Key, kvp.Value);
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        private readonly Dictionary<PlayerKey, List<IScenarioTrigger>> _playerTriggers = new(2);
+
         public List<IScenarioTrigger> GetOrCreateTriggersList(PlayerKey playerKey)
         {
-            if (!TryGetValue(playerKey, out var list))
+            if (!_playerTriggers.TryGetValue(playerKey, out var list))
             {
                 list = new List<IScenarioTrigger>(capacity:4);
-                Add(playerKey, list);
+                _playerTriggers.Add(playerKey, list);
             }
             return list;
         }
 
         /// <returns>elements left in list</returns>
-        public int RemovePlayerTriggersByList(PlayerKey playerKey, IReadOnlyList<IScenarioTrigger> triggers)
+        public int RemoveSelectedTriggers(PlayerKey playerKey, IReadOnlyList<IScenarioTrigger> selectionList)
         {
-            if (!TryGetValue(playerKey, out var list))
+            if (!_playerTriggers.TryGetValue(playerKey, out var list))
                 return -1;
             
-            foreach (var trigger in triggers)
+            foreach (var trigger in selectionList)
             {                
                 list.Remove(trigger);
                 trigger.Dispose();
@@ -31,27 +42,67 @@ namespace ZE.MechBattle.Scenario
 
         public void RemoveEmptyLists()
         {
-            throw new NotImplementedException();
+            List<PlayerKey> _clearList = null;
+            foreach (var kvp in _playerTriggers)
+            {
+                if (kvp.Value.Count == 0)
+                {
+                    _clearList ??= new();
+                    _clearList.Add(kvp.Key);
+                }
+            }
+
+            if (_clearList != null)
+                foreach (var key in _clearList)
+                {
+                    _playerTriggers.Remove(key);
+                }
+        }
+
+        public void RemoveAllPlayerTriggers(PlayerKey playerKey)
+        {
+            if (!_playerTriggers.TryGetValue(playerKey, out var triggersList))
+                return;
+
+            foreach (var trigger in triggersList)
+            {
+                trigger.Dispose();
+            }
+            _playerTriggers.Remove(playerKey);
         }
 
         public void StopAllPlayerScenarios(PlayerKey playerKey)
         {
-            throw new NotImplementedException();
+            if (!_playerTriggers.TryGetValue(playerKey, out var triggers))
+                return;
+
+            foreach (var trigger in triggers)
+            {
+                trigger.Stop();
+            }
         }
 
         public void StopAllScenarios()
         {
-            throw new NotImplementedException();
+            foreach (var kvp in _playerTriggers)
+            {
+                foreach (var trigger in kvp.Value)
+                {
+                    trigger.Stop();
+                }
+            }
         }
 
         public void Dispose()
         {
-            foreach (var triggersList in Values)
+            foreach (var triggersList in _playerTriggers.Values)
             {
                 foreach (var trigger in triggersList)
                     trigger.Dispose();
             }
-            Clear();
+            _playerTriggers.Clear();
         }
+
+      
     }
 }

@@ -9,15 +9,23 @@ namespace ZE.MechBattle.Scenario
     internal class HexCapturedTriggerEvent : ITriggerEvent
     {
         private readonly int2 _hexCoord;
+        private readonly PlayerKey _playerKey;
+        private readonly HexCaptureHandler _captureHandler;
 
-        public HexCapturedTriggerEvent(int2 hexCoord)
+        public HexCapturedTriggerEvent(int2 hexCoord, PlayerKey playerKey, HexCaptureHandler hexCaptureHandler)
         {
             _hexCoord = hexCoord;
+            _playerKey = playerKey;
+            _captureHandler = hexCaptureHandler;
         }
 
-        public bool IsInvoked => throw new System.NotImplementedException();
+        public bool IsInvoked => _captureHandler.IsHexCapturedByPlayer(_hexCoord, _playerKey);
 
         public void Dispose() { }
+
+        public void Start() { }
+
+        public void Stop() { }
     }
 
     [Serializable]
@@ -25,7 +33,7 @@ namespace ZE.MechBattle.Scenario
     {
         [SerializeField] private int2 _hexCoord;
 
-        ITriggerEvent ITriggerEventData.Instantiate(IObjectResolver resolver) =>
-            new HexCapturedTriggerEvent(_hexCoord);
+        ITriggerEvent ITriggerEventData.Instantiate(TriggerConstructionProtocol protocol, IObjectResolver resolver) =>
+            new HexCapturedTriggerEvent(_hexCoord, protocol.PlayerKey, resolver.Resolve<HexCaptureHandler>());
     }
 }
