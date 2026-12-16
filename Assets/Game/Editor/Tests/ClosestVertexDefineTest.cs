@@ -1,4 +1,3 @@
-using UnityEngine;
 using NUnit.Framework;
 using Unity.Mathematics;
 using ZE.MechBattle.Navigation;
@@ -18,7 +17,7 @@ namespace ZE.MechBattle.Editor.Tests
 
             var virtualTripos = GetClosestVertexTriposCommand.Execute(worldPos, triangleHeight, cellTripos);
 
-            var dist = TriangularMath.CalculateTriangularDistance(cellTripos.ToFloat3(), virtualTripos.ToFloat3());
+            var dist = TriangularMath.CalculateTriangularDistance(cellTripos.ToFloat3(), virtualTripos);
             TestContext.WriteLine($"{cellTripos} -> {virtualTripos}: {dist}");
             Assert.IsTrue(dist <= 0.5f);
         }

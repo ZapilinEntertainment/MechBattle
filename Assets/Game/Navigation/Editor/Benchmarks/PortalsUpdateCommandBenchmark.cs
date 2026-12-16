@@ -14,7 +14,7 @@ namespace ZE.MechBattle.Navigation.Tests
             var map = new NavigationMap(mapSettings, allocator);
 
             // hex with edge rows per each edge
-            foreach (var tripos in new HexTrianglesEnumerator(IntTriangularPos.zero, trianglesPerEdge + 1))
+            foreach (var tripos in new HexTrianglesEnumerator(int3.zero, trianglesPerEdge + 1))
             {
                 map.UpdateCellPassability(tripos, default);
             }

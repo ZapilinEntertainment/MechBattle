@@ -34,7 +34,7 @@ namespace ZE.MechBattle.Navigation
             //
 
             _settings = new(_pinnaclePos, trianglesPerEdge);
-            Current = new(_settings.GetStart(true));
+            Current = new IntTriangularPos(_settings.GetStart(true));
         }
         
 

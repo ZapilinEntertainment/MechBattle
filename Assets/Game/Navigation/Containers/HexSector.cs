@@ -114,16 +114,16 @@ namespace ZE.MechBattle.Navigation
             switch (hexSector)
             {
                 case HexSector.TopRight:
-                    return new(innerRingPos.X - hexRadius, innerRingPos.Y + hexRadius, innerRingPos.Z);
+                    return new IntTriangularPos(innerRingPos.X - hexRadius, innerRingPos.Y + hexRadius, innerRingPos.Z);
 
                 case HexSector.BottomRight:
-                    return new(innerRingPos.X, innerRingPos.Y - hexRadius, innerRingPos.Z + hexRadius);
+                    return new IntTriangularPos(innerRingPos.X, innerRingPos.Y - hexRadius, innerRingPos.Z + hexRadius);
 
                 case HexSector.BottomLeft:
-                    return new(innerRingPos.X + hexRadius, innerRingPos.Y - hexRadius, innerRingPos.Z);
+                    return new IntTriangularPos(innerRingPos.X + hexRadius, innerRingPos.Y - hexRadius, innerRingPos.Z);
 
                 case HexSector.TopLeft:
-                    return new(innerRingPos.X, innerRingPos.Y + hexRadius, innerRingPos.Z - hexRadius);
+                    return new IntTriangularPos(innerRingPos.X, innerRingPos.Y + hexRadius, innerRingPos.Z - hexRadius);
 
                 case HexSector.Bottom:
                 default: return innerRingPos;

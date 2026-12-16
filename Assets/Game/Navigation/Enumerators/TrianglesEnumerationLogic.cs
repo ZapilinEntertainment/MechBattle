@@ -36,7 +36,7 @@ namespace ZE.MechBattle.Navigation
         {
             var pos = new int3(-v2.x, v2.y, v2.x - v2.y) * SignCf;
             //UnityEngine.Debug.Log($"{index} -> {v2} -> {pos} with pinnacle peak at {_startPosPeak}");
-            return new(pos + GetStart(isPeak));
+            return new IntTriangularPos(pos + GetStart(isPeak));
         }
 
 

@@ -86,7 +86,7 @@ namespace ZE.MechBattle
                 var currentTripos = _triangularPositions.Get(memberEntity, out var haveTripos).Value;
                 if (haveTripos)
                 {
-                    var triangleDistance = TriangularMath.CalculateDistance(currentTripos, virtualHexCenter);
+                    var triangleDistance = TriangularMath.CalculateTriangularDistance(currentTripos.ToFloat3(), virtualHexCenter);
                     if (triangleDistance <= minHexRadius)
                     {
                         positionsMatch++;

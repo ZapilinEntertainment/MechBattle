@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Jobs;
+using Unity.Mathematics;
 using ZE.MechBattle.Navigation;
 
 namespace ZE.MechBattle
@@ -40,7 +41,7 @@ namespace ZE.MechBattle
             _hexTris.Dispose();
         }
 
-        public JobHandle ScheduleJob(IntTriangularPos hexCenter, CellPassabilityData[] hexCellPassabilityData)
+        public JobHandle ScheduleJob(int3 hexCenter, CellPassabilityData[] hexCellPassabilityData)
         {
             _activeCells.Clear();
             _cells.Clear();

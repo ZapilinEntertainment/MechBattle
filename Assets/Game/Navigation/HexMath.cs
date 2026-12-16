@@ -191,9 +191,8 @@ namespace ZE.MechBattle.Navigation
 
             // burst logic optimized by Google AI
             var p = tripos.ToInt3();
-            var c = hexCenter.ToInt3();
-            bool3 isGreater = p > c;
-            bool3 isEqual = p == c;
+            bool3 isGreater = p > hexCenter;
+            bool3 isEqual = p == hexCenter;
 
             bool3 mask = (isEqual & isPeak) | (!isEqual & isGreater);
             int3 maskInt = math.select(new int3(0), new int3(4, 2, 1), mask);

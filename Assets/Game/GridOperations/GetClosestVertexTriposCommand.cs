@@ -9,7 +9,7 @@ namespace ZE.MechBattle
         // return coordinate of unexisting triangle - three axis intersection point at one of triangle vertices, virtual hex center
         // (cell tripos describes a position of triangle, contained between three axis)
         [BurstCompile]
-        public static IntTriangularPos Execute(float3 worldPos, float triangleHeight, IntTriangularPos cellTripos)
+        public static int3 Execute(float3 worldPos, float triangleHeight, IntTriangularPos cellTripos)
         {
             var vertices = GetTriangleVerticesCommand.Execute(cellTripos, triangleHeight, offset: 0f);
 
@@ -30,10 +30,10 @@ namespace ZE.MechBattle
                 closestVertex = TriangleVertex.RightBasis;
             }
 
-            return cellTripos + closestVertex.ToTriposOffsetVector(cellTripos.IsPeak);
+            return cellTripos.ToInt3() + closestVertex.ToTriposOffsetVector(cellTripos.IsPeak);
         }
 
         [BurstCompile]
-        public static IntTriangularPos Execute(float3 worldPos, float triangleHeight) => Execute(worldPos, triangleHeight, TriangularMath.WorldToTrianglePos(worldPos, triangleHeight));
+        public static int3 Execute(float3 worldPos, float triangleHeight) => Execute(worldPos, triangleHeight, TriangularMath.WorldToTrianglePos(worldPos, triangleHeight));
     }
 }

@@ -22,7 +22,7 @@ namespace ZE.MechBattle.Navigation
                 return false;
 
             var offset = _offsets[_index];
-            Current = offset + _tripos;
+            Current = new(offset + _tripos);
             return true;
         }
 

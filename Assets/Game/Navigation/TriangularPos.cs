@@ -1,11 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Unity.Mathematics;
 using TriInspector;
+using Unity.Burst;
+using Unity.Mathematics;
 
 namespace ZE.MechBattle.Navigation
 {
+    // contains only existing standartized triangles coords
     public readonly struct IntTriangularPos : IEquatable<IntTriangularPos>
     {
         public const int SERIALIZATION_LENGTH = sizeof(int) * 3;
@@ -23,22 +24,20 @@ namespace ZE.MechBattle.Navigation
         public int2 YZ => new(Y,Z);
 
         public bool IsPeak => (DownLeft + Up + DownRight) % 3 != 1;
-        public static IntTriangularPos zero => new(0,0,0);
 
-        public static IntTriangularPos operator + (IntTriangularPos a, int3 delta) =>
-            new(a.DownLeft + delta.x, a.Up +delta.y, a.DownRight + delta.z);
+        // Позиция + Вектор смещения = Новая каноническая позиция (сумма -1 или +1)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static IntTriangularPos operator +(IntTriangularPos a, int3 delta) =>
+            new IntTriangularPos(a.DownLeft + delta.x, a.Up + delta.y, a.DownRight + delta.z);
 
-        public static IntTriangularPos operator -(IntTriangularPos a, IntTriangularPos delta) =>
-           new(a.DownLeft - delta.DownLeft, a.Up - delta.Up, a.DownRight - delta.DownRight);
+        // Позиция - Позиция = Стандартизированный вектор смещения (int3)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int3 operator -(IntTriangularPos a, IntTriangularPos b) =>
+            TriangularMath.StandartizeTriangularDirection(new int3(a.DownLeft - b.DownLeft, a.Up - b.Up, a.DownRight - b.DownRight));
 
-        public static bool3 operator >(IntTriangularPos a, IntTriangularPos b) => a.ToInt3() > b.ToInt3();
-        public static bool3 operator <(IntTriangularPos a, IntTriangularPos b) => a.ToInt3() < b.ToInt3();
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static implicit operator int3(IntTriangularPos sourceObject) => sourceObject.ToInt3();
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static implicit operator IntTriangularPos(int3 v) => new (v.x, v.y, v.z);
 
         public override string ToString() => $"({DownLeft},{Up},{DownRight}) {(IsPeak ? "peak" : "valley")}";
 
@@ -65,28 +64,33 @@ namespace ZE.MechBattle.Navigation
             }
         }
 
-        // deepseek generated
-        // use for vectors only!
-        public IntTriangularPos ToStandartizedVector()
-        {
-            var min = math.min(DownLeft, math.min(Up, DownRight));
-            return new IntTriangularPos(DownLeft - min, Up - min, DownRight - min);
-        }
-
         public int3 ToInt3() => new(DownLeft, Up, DownRight);
         public float3 ToFloat3() => new(DownLeft, Up, DownRight);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsPointCoordinate() => DownLeft + Up + DownRight == 0;
 
-      
 
+        // optimized by Google AI
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IntTriangularPos(int downLeft, int up, int downRight)
         {
-            DownLeft = downLeft;
-            DownRight = downRight;
-            Up = up;
+            int3 v = new int3(downLeft, up, downRight);
+            int sum = math.csum(v);
+
+#if UNITY_EDITOR
+            if (sum == 0 || math.abs(sum) > 2)
+                UnityEngine.Debug.LogError($"Invalid IntTriangularPos sum ({sum}): ({downLeft}, {up}, {downRight})");
+#endif
+
+            int offset = math.select(0, sum >> 1, math.abs(sum) == 2);
+            v -= offset;
+
+            DownLeft = v.x;
+            Up = v.y;
+            DownRight = v.z;
         }
+
 
         public IntTriangularPos(int3 pos) : this(pos.x, pos.y, pos.z) { }
     }

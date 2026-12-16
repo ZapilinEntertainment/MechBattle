@@ -107,8 +107,10 @@ namespace ZE.MechBattle.Ecs {
                 return false;
             }
 
+#if UNITY_EDITOR
             Assert.AreEqual(HexMath.DefineHex(startTripos, _map.TriangleHeight, _map.HexEdgeLength), endpoints.start.HexCoord, "start tripos is not in start hex");
             Assert.AreEqual(HexMath.DefineHex(endTripos, _map.TriangleHeight, _map.HexEdgeLength), endpoints.end.HexCoord, "end tripos is not in end hex");
+#endif
 
             var request = new HexPathSearchRequest(
                 startTripos,

@@ -179,7 +179,7 @@ namespace ZE.MechBattle
         }
 
 
-        public void ApplyCalculatedData(IntTriangularPos hexCenter)
+        public void ApplyCalculatedData(int3 hexCenter)
         {
             if (Stage != CalculationProcessStage.Cancelled) 
             { 

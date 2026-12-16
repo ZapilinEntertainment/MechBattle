@@ -331,7 +331,7 @@ namespace ZE.MechBattle.Navigation
         }
 
         [BurstCompile]
-        public static IntTriangularPos GetEdgeCenterPos(this HexEdge edge, IntTriangularPos hexCenter, int radius)
+        public static IntTriangularPos GetEdgeCenterPos(this HexEdge edge, int3 hexCenter, int radius)
         {
             switch (edge)
             {
@@ -339,82 +339,82 @@ namespace ZE.MechBattle.Navigation
                     {
                         var valleysCount = radius / 2;
                         var peaksCount = radius - valleysCount;
-                        return hexCenter + new int3(1 - peaksCount * 2, valleysCount, valleysCount);
+                        return new(hexCenter + new int3(1 - peaksCount * 2, valleysCount, valleysCount));
                     }
                 case HexEdge.BottomRight:
                     {
                         var peaksCount = radius / 2;
                         var valleysCount = radius - peaksCount;
-                        return hexCenter + new int3(-peaksCount, -peaksCount, valleysCount * 2 - 1);
+                        return new(hexCenter + new int3(-peaksCount, -peaksCount, valleysCount * 2 - 1));
                     }
                 case HexEdge.Bottom:
                     {
                         var valleysCount = radius / 2;
                         var peaksCount = radius - valleysCount;
-                        return hexCenter + new int3(valleysCount, 1 - peaksCount * 2 , valleysCount);
+                        return new(hexCenter + new int3(valleysCount, 1 - peaksCount * 2 , valleysCount));
                     }
                 case HexEdge.BottomLeft:
                     {
                         var peaksCount = radius / 2;
                         var valleysCount = radius - peaksCount;
-                        return hexCenter + new int3(valleysCount * 2 - 1 , - peaksCount, -peaksCount);
+                        return new(hexCenter + new int3(valleysCount * 2 - 1 , - peaksCount, -peaksCount));
                     }
                 case HexEdge.TopLeft:
                     {
                         var valleysCount = radius / 2;
                         var peaksCount = radius - valleysCount;
-                        return hexCenter + new int3(valleysCount, valleysCount, 1 - peaksCount * 2);
+                        return new(hexCenter + new int3(valleysCount, valleysCount, 1 - peaksCount * 2));
                     }
                 default:
                     {
                         var peaksCount = radius / 2;
                         var valleysCount = radius - peaksCount;
-                        return hexCenter + new int3(-peaksCount,  valleysCount * 2 - 1, -peaksCount);
+                        return new(hexCenter + new int3(-peaksCount,  valleysCount * 2 - 1, -peaksCount));
                     }
             }
         }
 
         // NOTE: getting limits is not enough, you also need a special logic object (UniversalEdgeLimitLogic)
         [BurstCompile]
-        public static (int3 min, int3 max) GetEdgeTriangleLimits(this HexEdge edge, IntTriangularPos hexCenter, int radius)
+        public static (int3 min, int3 max) GetEdgeTriangleLimits(this HexEdge edge, int3 hexCenter, int radius)
         {
             switch (edge)
             {
                 case HexEdge.TopRight: 
                     {
                         return (
-                            new (hexCenter.X - radius, hexCenter.Y, hexCenter.Z), 
-                            new (hexCenter.X - radius +1, hexCenter.Y + radius - 1, hexCenter.Z + radius -1));
+                            new (hexCenter.x - radius, hexCenter.y, hexCenter.z), 
+                            new (hexCenter.x - radius +1, hexCenter.y + radius - 1, hexCenter.z + radius -1));
                     }
                 case HexEdge.BottomRight:
                     {
                         return (
-                            new(hexCenter.X - radius + 1, hexCenter.Y - radius + 1, hexCenter.Z + radius - 1),
-                            new(hexCenter.X, hexCenter.Y, hexCenter.Z + radius));
+                            new(hexCenter.x - radius + 1, hexCenter.y - radius + 1, hexCenter.z + radius - 1),
+                            new(hexCenter.x, hexCenter.y, hexCenter.z + radius));
                     }
                 case HexEdge.Bottom:
                     {
                         return (
-                            new(hexCenter.X, hexCenter.Y - radius, hexCenter.Z),
-                            new(hexCenter.X + radius - 1, hexCenter.Y - radius + 1, hexCenter.Z + radius - 1));
+                            new(hexCenter.x, hexCenter.y - radius, hexCenter.z),
+                            new(hexCenter.x + radius - 1, hexCenter.y - radius + 1, hexCenter.z + radius - 1));
                     }
                 case HexEdge.BottomLeft:
                     {
                         return (
-                            new(hexCenter.X + radius - 1, hexCenter.Y - radius + 1, hexCenter.Z - radius + 1),
-                            new(hexCenter.X + radius, hexCenter.Y, hexCenter.Z));
+                            new(hexCenter.x + radius - 1, hexCenter.y - radius + 1, hexCenter.z - radius + 1),
+                            new(hexCenter.x + radius, hexCenter.y, hexCenter.z));
                     }
                 case HexEdge.TopLeft:
                     {
                         return (
-                            new(hexCenter.X, hexCenter.Y, hexCenter.Z - radius),
-                            new(hexCenter.X + radius - 1, hexCenter.Y + radius - 1, hexCenter.Z - radius + 1));
+                            new(hexCenter.x, hexCenter.y, hexCenter.z - radius),
+                            new(hexCenter.x + radius - 1, hexCenter.y + radius - 1, hexCenter.z - radius + 1));
                     }
                 default: 
                     {
                         return (
-                           new(hexCenter.X - radius + 1,hexCenter.Y + radius - 1, hexCenter.Z - radius + 1),
-                           new(hexCenter.X,hexCenter.Y + radius, hexCenter.Z));
+                           new(hexCenter.x - radius + 1,hexCenter.y + radius - 1, hexCenter.z - radius + 1),
+                           new(hexCenter.x,hexCenter.y + radius, hexCenter.z));
                     }
             }
         }

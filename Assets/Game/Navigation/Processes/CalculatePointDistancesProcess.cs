@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Unity.Collections;
-using Unity.Burst;
 using Unity.Jobs;
 using Unity.Mathematics;
 using ZE.MechBattle.Navigation;
@@ -112,10 +108,30 @@ namespace ZE.MechBattle
 
             if (!_cells.ContainsKey(_job.ZeroPos))
             {
-                UnityEngine.Debug.LogError($"{_job.ZeroPos} is not in {_hexCoord} (portal {_portalId})");
+                bool foundByFields = false;
+                foreach (var kvp in _cells)
+                {
+                    if (kvp.Key.DownLeft == _job.ZeroPos.DownLeft &&
+                        kvp.Key.Up == _job.ZeroPos.Up &&
+                        kvp.Key.DownRight == _job.ZeroPos.DownRight)
+                    {
+                        foundByFields = true;
+                        break;
+                    }
+                }
+                UnityEngine.Debug.LogError($"ContainsKey: {_cells.ContainsKey(_job.ZeroPos)}, FoundByFields: {foundByFields}, Hash1: {_job.ZeroPos.GetHashCode()}");
+
+
+                UnityEngine.Debug.LogError($"{_job.ZeroPos} {_hexCoord} ");
+                //var hexCoord = HexMath.DefineHex(_job.ZeroPos, _map.TriangleHeight, _map.HexEdgeLength);
+                // both _hexCoord and hexCoord are equals
+                //UnityEngine.Debug.LogError($"{_job.ZeroPos} is not in {_hexCoord} (portal {_portalId}) | definition: {hexCoord} {math.all(hexCoord == _hexCoord)}");
                 return false;
-            }    
-            
+            }
+
+
+
+
             _job.Cells = _cells;
             _job.ActiveCells = _activeCells;
 

@@ -8,8 +8,8 @@ namespace ZE.MechBattle.Navigation
         public readonly int2 HexCoordinate;
         public readonly float2 CenterPosWorld;
         public readonly IntTriangularPos InnerRingTopValleyTriangle;
-        public float3 CenterPos3DWorld => new float3(CenterPosWorld.x, 0f, CenterPosWorld.y);
-        public IntTriangularPos TriangularCenterPos => new IntTriangularPos(InnerRingTopValleyTriangle.X, InnerRingTopValleyTriangle.Y - 1, InnerRingTopValleyTriangle.Z);
+        public float3 CenterPos3DWorld => new(CenterPosWorld.x, 0f, CenterPosWorld.y);
+        public int3 TriangularCenterPos => new (InnerRingTopValleyTriangle.X, InnerRingTopValleyTriangle.Y - 1, InnerRingTopValleyTriangle.Z);
 
         public NavigationHexPosition(int hexCoordX, int hexCoordY, float hexEdge, float triangleHeight) : 
             this(hexCoord: new(hexCoordX, hexCoordY), hexEdge: hexEdge, triangleHeight: triangleHeight)

@@ -72,6 +72,11 @@ namespace ZE.MechBattle.Ecs
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void i_SetMoveTarget(Entity entity, float3 worldPos, IntTriangularPos tripos, int2 hexCoord)
         {
+//#if UNITY_EDITOR
+//            int sum = tripos.DownLeft + tripos.Up + tripos.DownRight;
+//            UnityEngine.Assertions.Assert.IsTrue(sum == 1 || sum == -1,
+//                $"MoveTargetApplier received invalid tripos (sum={sum}): {tripos} for worldPos {worldPos}");
+//#endif
             _changeMoveTargetsRequestComponent.Set(entity,new( worldPos, tripos, hexCoord));
         }
              
