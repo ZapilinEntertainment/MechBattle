@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
+using Unity.Mathematics;
 
 namespace ZE.MechBattle.Navigation
 {
@@ -31,11 +32,11 @@ namespace ZE.MechBattle.Navigation
             Allocator allocator,
             NavigationHexPosition hexPos, 
             in MapSettings mapSettings) =>
-         new FlowFieldCalculationCollections(allocator, hexPos.TriangularCenterPos, mapSettings);
+         new (allocator, hexPos.TriangularCenterPos, mapSettings);
 
         public FlowFieldCalculationCollections(
             Allocator allocator,
-            IntTriangularPos hexCenter, 
+            int3 hexCenter, 
             in MapSettings mapSettings)
         {
             _allocator = allocator;
@@ -52,7 +53,7 @@ namespace ZE.MechBattle.Navigation
             CalculationData = new NativeArray<FlowFieldCellCalculationData>(_passabilityData.Length, allocator, NativeArrayOptions.UninitializedMemory);  
         }
 
-        public void ChangeHexPosAndReset(IntTriangularPos newHexCenter)
+        public void ChangeHexPosAndReset(int3 newHexCenter)
         {
             // note: setup data array cannot be not disposed, this structure only operates it
             _passabilityData = _passabilityData.ChangeHexCenter(newHexCenter);

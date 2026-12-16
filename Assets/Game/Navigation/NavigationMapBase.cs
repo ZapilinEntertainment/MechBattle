@@ -1,4 +1,3 @@
-using System;
 using Unity.Collections;
 using Unity.Mathematics;
 
@@ -32,7 +31,7 @@ namespace ZE.MechBattle.Navigation
         public abstract CellHeightData GetHeightData(IntTriangularPos pos);
         public abstract CellPassabilityData GetPassabilityData(IntTriangularPos pos);
 
-        public float3 GetWorldPos(int3 pos)
+        public float3 GetWorldPos(IntTriangularPos pos)
         {
             var worldPos = TriangularMath.TriangularToWorld(pos, TriangleHeight);
             worldPos.y = GetHeightData(pos).AverageHeight;

@@ -24,7 +24,7 @@ namespace ZE.MechBattle.Navigation
         /// <returns> row indices table native array </returns>
         public static IDisposable CreateCoordsConverter(
             Allocator allocator, 
-            IntTriangularPos hexCenter, 
+            int3 hexCenter, 
             in MapSettings mapSettings, 
             out FlattenedHexCoordsConverter converter)
         {
@@ -35,7 +35,7 @@ namespace ZE.MechBattle.Navigation
         }
 
         public FlattenedHexCoordsConverter(
-            IntTriangularPos hexCenter, 
+            int3 hexCenter, 
             int hexRadius, 
             float hexEdgeLength,
             float triangleHeight,
@@ -45,7 +45,7 @@ namespace ZE.MechBattle.Navigation
             _hexEdgeLength = hexEdgeLength;
             _triangleHeight = triangleHeight;
 
-            TopConverter = new(new(hexCenter.X, hexCenter.Y + 1, hexCenter.Z), hexRadius, rowIndicesTable);
+            TopConverter = new(new IntTriangularPos(hexCenter.x, hexCenter.y + 1, hexCenter.z), hexRadius, rowIndicesTable);
             TopRightConverter = CreateSectorConverter(HexSector.TopRight);
             BottomRightConverter = CreateSectorConverter(HexSector.BottomRight);
             BottomConverter = CreateSectorConverter(HexSector.Bottom);
@@ -58,7 +58,7 @@ namespace ZE.MechBattle.Navigation
             TrianglesToIndexFlattenedConverter CreateSectorConverter(HexSector sector)
             {
                 var edge = (HexEdge)sector;
-                var pinnaclePos =  sector.GetPinnaclePos(hexCenter + edge.ToInnerRingOffsetVector(), hexRadius);
+                var pinnaclePos =  sector.GetPinnaclePos(new(hexCenter + edge.ToInnerRingOffsetVector()), hexRadius);
                 return new TrianglesToIndexFlattenedConverter(pinnaclePos, hexRadius, rowIndicesTable);
             }
         }
@@ -133,7 +133,7 @@ namespace ZE.MechBattle.Navigation
             }
         }
 
-        public FlattenedHexCoordsConverter ChangeHexCenter(IntTriangularPos hexCenter) =>
+        public FlattenedHexCoordsConverter ChangeHexCenter(int3 hexCenter) =>
             new(hexCenter, _hexRadius, _hexEdgeLength, _triangleHeight, TopConverter.GetRowIndicesTable());
     }
 }

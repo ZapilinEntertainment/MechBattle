@@ -42,7 +42,7 @@ namespace ZE.MechBattle.Navigation
         INavigationHex GetOrCreateHex(int2 hexCoord);
        
 
-        float3 GetWorldPos(int3 pos);
+        float3 GetWorldPos(IntTriangularPos pos);
         bool IsCellPassable(IntTriangularPos tripos) => GetPassabilityData(tripos).IsPassable;
     }
 

@@ -54,7 +54,7 @@ namespace ZE.MechBattle.Navigation.Tests
 
             Span<TrianglesToIndexFlattenedConverter> converters = stackalloc TrianglesToIndexFlattenedConverter[6];
             var innerTriangles = NavigationMapHelper.GetSixInnerRingTriangles();
-            if (math.lengthsq(hexPos.TriangularCenterPos.ToFloat3()) != 0)
+            if (math.lengthsq(hexPos.TriangularCenterPos) != 0)
             {
                 var center = hexPos.TriangularCenterPos;
                 TestContext.WriteLine("hex center: " + center.ToString());
@@ -103,7 +103,7 @@ namespace ZE.MechBattle.Navigation.Tests
 
             Span<TrianglesToIndexFlattenedConverter> converters = stackalloc TrianglesToIndexFlattenedConverter[6];
             var innerTriangles = NavigationMapHelper.GetSixInnerRingTriangles();
-            if (math.lengthsq(hexPos.TriangularCenterPos.ToFloat3()) != 0)
+            if (math.lengthsq(hexPos.TriangularCenterPos) != 0)
             {
                 var center = hexPos.TriangularCenterPos;
                 TestContext.WriteLine("hex center: " + center.ToString());

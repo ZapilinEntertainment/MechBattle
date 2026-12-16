@@ -16,7 +16,7 @@ namespace ZE.MechBattle.Navigation.DebugOverlay
             public PeakNeighbour PeakDir;
             public ValleyNeighbour ValleyDir;
 
-            public IntTriangularPos Tripos => new IntTriangularPos(Pos.x, Pos.y, Pos.z);
+            public IntTriangularPos Tripos => new (Pos.x, Pos.y, Pos.z);
             public byte Direction => Tripos.IsPeak ? (byte)PeakDir : (byte)ValleyDir;
         }
 

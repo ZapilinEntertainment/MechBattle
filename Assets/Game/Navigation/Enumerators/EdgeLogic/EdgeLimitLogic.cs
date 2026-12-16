@@ -12,7 +12,7 @@ namespace ZE.MechBattle.Navigation
         private readonly int3 _maxLimits;
         private readonly int _axisP, _axisS1, _axisS2;
 
-        public UniversalEdgeLimitLogic(HexEdge edge, IntTriangularPos center, int radius)
+        public UniversalEdgeLimitLogic(HexEdge edge, int3 center, int radius)
         {
             var limits = edge.GetEdgeTriangleLimits(center, radius);
             _minLimits = limits.min;

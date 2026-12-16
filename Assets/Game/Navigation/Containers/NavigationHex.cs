@@ -1,9 +1,5 @@
-using System;
 using System.Collections.Generic;
-using UnityEngine;
 using Unity.Mathematics;
-using Unity.Collections;
-using ZE.MechBattle.Navigation;
 
 namespace ZE.MechBattle.Navigation
 {
@@ -26,7 +22,7 @@ namespace ZE.MechBattle.Navigation
     public class NavigationHex : IUpdatableNavigationHex
     {
         public int PassabilityVersion { get; private set; } = 0;
-        public IntTriangularPos TriangularCenterPos => _pos.TriangularCenterPos;
+        public int3 TriangularCenterPos => _pos.TriangularCenterPos;
         public IntTriangularPos InnerRingTopTrianglePos => _pos.InnerRingTopValleyTriangle;
         public float3 CenterPos3DWorld => _pos.CenterPos3DWorld;
         public float2 CenterPosWorld => _pos.CenterPosWorld;

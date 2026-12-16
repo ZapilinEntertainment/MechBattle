@@ -1,23 +1,22 @@
+using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 using Unity.Burst;
 using Unity.Mathematics;
-using System.Collections;
 
 namespace ZE.MechBattle.Navigation
 {
     [BurstCompile]
     public struct HexTrianglesEnumerator : IEnumerator<IntTriangularPos>, IEnumerable<IntTriangularPos>
     {
-        public IntTriangularPos Current => _sectorEnumerator.Current;
+        public readonly IntTriangularPos Current => _sectorEnumerator.Current;
         private readonly int _radius;
-        private readonly IntTriangularPos _center;
+        private readonly int3 _center;
 
         private int _sectorIndex;
         private SubtrianglesCoordsEnumerator _sectorEnumerator;
         
 
-        public HexTrianglesEnumerator(IntTriangularPos center, int radius)
+        public HexTrianglesEnumerator(int3 center, int radius)
         {
             _center = center;
             _radius = radius;
@@ -53,7 +52,7 @@ namespace ZE.MechBattle.Navigation
             var edge = (HexEdge)_sectorIndex;
             var sector = (HexSector)_sectorIndex;
             var innerRingTriangle = _center + edge.ToInnerRingOffsetVector();            
-            var pinnacle = sector.GetPinnaclePos(innerRingTriangle, _radius);
+            var pinnacle = sector.GetPinnaclePos(new(innerRingTriangle), _radius);
 
             _sectorEnumerator = new(pinnacle, _radius);
         }

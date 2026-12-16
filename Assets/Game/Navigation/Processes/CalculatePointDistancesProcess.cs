@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Unity.Collections;
-using Unity.Burst;
 using Unity.Jobs;
 using Unity.Mathematics;
 using ZE.MechBattle.Navigation;
@@ -110,12 +106,15 @@ namespace ZE.MechBattle
                 _cells.Add(tripos, new() { Distance = DEFAULT_DISTANCE, IsOpened = false, Passability = _map.GetPassabilityData(tripos) });
             }
 
+#if UNITY_EDITOR
             if (!_cells.ContainsKey(_job.ZeroPos))
             {
-                UnityEngine.Debug.LogError($"{_job.ZeroPos} is not in {_hexCoord} (portal {_portalId})");
+                var hexCoord = HexMath.DefineHex(_job.ZeroPos, _map.TriangleHeight, _map.HexEdgeLength);
+                UnityEngine.Debug.LogError($"{_job.ZeroPos} is not in {_hexCoord} (portal {_portalId}) | definition: {hexCoord} {math.all(hexCoord == _hexCoord)}");
                 return false;
-            }    
-            
+            }
+#endif
+
             _job.Cells = _cells;
             _job.ActiveCells = _activeCells;
 

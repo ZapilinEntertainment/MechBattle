@@ -124,5 +124,10 @@ namespace ZE.MechBattle.Develop
             mesh.RecalculateNormals();
             return mesh;
         }
+
+        private void OnDestroy()
+        {
+            _isReady = false;
+        }
     }
 }

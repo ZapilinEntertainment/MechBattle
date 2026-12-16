@@ -177,7 +177,7 @@ namespace ZE.MechBattle.FactionControls {
                     continue;
 
                 var hexPos = new NavigationHexPosition(data.TargetHex, _navigationMap);
-                _squadDecreeHandler.SetSquadMoveDecree(data.SquadEntity, hexPos.TriangularCenterPos);
+                _squadDecreeHandler.SetSquadMoveDecree(data.SquadEntity, hexPos.InnerRingTopValleyTriangle);
             }
             _isJobScheduled = false;
         }

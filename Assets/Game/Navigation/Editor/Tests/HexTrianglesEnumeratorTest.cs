@@ -14,6 +14,7 @@ namespace ZE.MechBattle.Navigation.Tests
         [TestCase(-1, 1, 100f, 2)]
         [TestCase(5,5, 100f, 2)]
         [TestCase(-8, 3, 100f, 8)]
+        [TestCase(-2, 3, 100f, 10)]
         public void Test(int hexCoordX, int hexCoordY, float hexEdge, int trianglesPerEdge)
         {
             var trianglesInHex = TriangularMath.GetTrianglesCountInHex(trianglesPerEdge);

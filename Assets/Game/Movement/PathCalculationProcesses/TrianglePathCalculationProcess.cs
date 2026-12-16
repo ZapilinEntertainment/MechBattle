@@ -1,12 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Scellecs.Morpeh;
-using Unity.IL2CPP.CompilerServices;
-using Unity.Jobs;
 using Unity.Collections;
+using Unity.Jobs;
 using Unity.Mathematics;
-using VContainer;
 using ZE.MechBattle.Navigation;
 
 namespace ZE.MechBattle
@@ -20,7 +14,7 @@ namespace ZE.MechBattle
         public TrianglePathCalculationProcess(Allocator allocator, INavigationMap map)
         {
             _map = map;
-            _collections = new(allocator, default, map.Settings);
+            _collections = new(allocator, new(int2.zero, map), map.Settings);
             _job = new()
             {
                 CalculationData = _collections.CalculationData,

@@ -87,13 +87,13 @@ namespace ZE.MechBattle.Navigation
 
         public IntTriangularPos GetStart(int trianglesPerEdge, NavigationHexPosition hex)
         {
-            return hex.TriangularCenterPos + new int3(0, trianglesPerEdge,- trianglesPerEdge + 1);            
+            return new(hex.TriangularCenterPos + new int3(0, trianglesPerEdge,- trianglesPerEdge + 1));            
         }
         public IntTriangularPos EvenStep(IntTriangularPos pos) => TriangularMath.GetValleyNeighbour(pos, ValleyDirection);
         public IntTriangularPos OddStep(IntTriangularPos pos) => TriangularMath.GetPeakNeighbour(pos, PeakDirection);
 
-        public static IntTriangularPos AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
-        public static IntTriangularPos AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
+        public static int3 AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
+        public static int3 AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
     }
 
     public struct TopRightEdgeEnumerationLogic : IEdgeEnumerationLogic
@@ -105,13 +105,13 @@ namespace ZE.MechBattle.Navigation
 
         public IntTriangularPos GetStart(int trianglesPerEdge, NavigationHexPosition hex)
         {
-            return hex.TriangularCenterPos + new int3(-trianglesPerEdge, trianglesPerEdge - 1, 0);
+            return new(hex.TriangularCenterPos + new int3(-trianglesPerEdge, trianglesPerEdge - 1, 0));
         }
         public IntTriangularPos OddStep(IntTriangularPos pos) => TriangularMath.GetValleyNeighbour(pos, ValleyDirection);
         public IntTriangularPos EvenStep(IntTriangularPos pos) => TriangularMath.GetPeakNeighbour(pos, PeakDirection);
 
-        public static IntTriangularPos AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
-        public static IntTriangularPos AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
+        public static int3 AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
+        public static int3 AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
     }
 
     public struct BottomRightEdgeEnumerationLogic : IEdgeEnumerationLogic
@@ -123,13 +123,13 @@ namespace ZE.MechBattle.Navigation
 
         public IntTriangularPos GetStart(int trianglesPerEdge, NavigationHexPosition hex)
         {
-            return hex.TriangularCenterPos + new int3(-trianglesPerEdge + 1, 0, trianglesPerEdge);
+            return new(hex.TriangularCenterPos + new int3(-trianglesPerEdge + 1, 0, trianglesPerEdge));
         }
         public IntTriangularPos OddStep(IntTriangularPos pos) => TriangularMath.GetPeakNeighbour(pos, PeakDirection);
         public IntTriangularPos EvenStep(IntTriangularPos pos) => TriangularMath.GetValleyNeighbour(pos, ValleyDirection);
 
-        public static IntTriangularPos AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
-        public static IntTriangularPos AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
+        public static int3 AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
+        public static int3 AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
     }
 
     public struct BottomEdgeEnumerationLogic : IEdgeEnumerationLogic
@@ -141,13 +141,13 @@ namespace ZE.MechBattle.Navigation
 
         public IntTriangularPos GetStart(int trianglesPerEdge, NavigationHexPosition hex)
         {
-            return hex.TriangularCenterPos + new int3(0, -trianglesPerEdge, trianglesPerEdge - 1);
+            return new(hex.TriangularCenterPos + new int3(0, -trianglesPerEdge, trianglesPerEdge - 1));
         }
         public IntTriangularPos EvenStep(IntTriangularPos pos) => TriangularMath.GetPeakNeighbour(pos, PeakDirection);
         public IntTriangularPos OddStep(IntTriangularPos pos) => TriangularMath.GetValleyNeighbour(pos, ValleyDirection);
 
-        public static IntTriangularPos AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
-        public static IntTriangularPos AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
+        public static int3 AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
+        public static int3 AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
     }
 
     public struct BottomLeftEdgeEnumerationLogic : IEdgeEnumerationLogic
@@ -159,13 +159,13 @@ namespace ZE.MechBattle.Navigation
 
         public IntTriangularPos GetStart(int trianglesPerEdge, NavigationHexPosition hex)
         {
-            return hex.TriangularCenterPos + new int3(trianglesPerEdge, -trianglesPerEdge + 1, 0);
+            return new(hex.TriangularCenterPos + new int3(trianglesPerEdge, -trianglesPerEdge + 1, 0));
         }
         public IntTriangularPos OddStep(IntTriangularPos pos) => TriangularMath.GetPeakNeighbour(pos, PeakDirection);
         public IntTriangularPos EvenStep(IntTriangularPos pos) => TriangularMath.GetValleyNeighbour(pos, ValleyDirection);
 
-        public static IntTriangularPos AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
-        public static IntTriangularPos AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
+        public static int3 AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
+        public static int3 AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
     }
 
     public struct TopLeftEdgeEnumerationLogic : IEdgeEnumerationLogic
@@ -177,12 +177,12 @@ namespace ZE.MechBattle.Navigation
 
         public IntTriangularPos GetStart(int trianglesPerEdge, NavigationHexPosition hex)
         {
-            return hex.TriangularCenterPos + new int3(trianglesPerEdge-1, 0, -trianglesPerEdge);
+            return new(hex.TriangularCenterPos + new int3(trianglesPerEdge-1, 0, -trianglesPerEdge));
         }
         public IntTriangularPos EvenStep(IntTriangularPos pos) => TriangularMath.GetPeakNeighbour(pos, PeakNeighbour.EdgeUpRight);
         public IntTriangularPos OddStep(IntTriangularPos pos) => TriangularMath.GetValleyNeighbour(pos, ValleyNeighbour.EdgeUp);
 
-        public static IntTriangularPos AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
-        public static IntTriangularPos AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
+        public static int3 AlongsidePeakVector => PeakDirection.ToTriangularOffsetVector();
+        public static int3 AlongsideValleyVector => ValleyDirection.ToTriangularOffsetVector();
     }
 }

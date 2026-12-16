@@ -7,6 +7,7 @@ namespace ZE.MechBattle.Navigation.DebugOverlay
 {
     public readonly struct HexBordersDrawer
     {
+        public readonly bool IsValid;
         private readonly HexVerticesPreset _hexPointsPreset;
         private readonly float _hexEdgeSize;
         private readonly float _triangleHeight;
@@ -15,6 +16,7 @@ namespace ZE.MechBattle.Navigation.DebugOverlay
 
         public HexBordersDrawer(float hexEdgeSize, float triangleHeight)
         {
+            IsValid = true;
             _hexEdgeSize = hexEdgeSize;
             _triangleHeight = triangleHeight;
             _hexPointsPreset = new HexVerticesPreset(_hexEdgeSize);

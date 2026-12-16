@@ -2,13 +2,14 @@ using System;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Burst;
+using Unity.Mathematics;
 
 namespace ZE.MechBattle.Navigation
 {
     public class PrepareNavCellDataProcess : IDisposable
     {
        
-        public IntTriangularPos CurrentHexCenter { get; private set;}
+        public int3 CurrentHexCenter { get; private set;}
 
         private readonly FlowFieldCalculationCollections _flowCalculationCollections;        
         private readonly NativeArray<CellHeightData> _cellHeightData;       
@@ -26,7 +27,7 @@ namespace ZE.MechBattle.Navigation
         {
             _trianglesPerHex = TriangularMath.GetTrianglesCountInHex(mapSettings.TrianglesPerHexEdge);
 
-            _flowCalculationCollections = FlowFieldCalculationCollections.CreateCollection(allocator, default, mapSettings);
+            _flowCalculationCollections = FlowFieldCalculationCollections.CreateCollection(allocator, new(int2.zero, mapSettings.HexEdgeSize, mapSettings.TrianglesPerHexEdge), mapSettings);
             _cellHeightData = new NativeArray<CellHeightData>(_trianglesPerHex, allocator, NativeArrayOptions.UninitializedMemory);
             _refinedTriangleRaycastData = new NativeArray<RefinedTriangleRaycastData>(mapSettings.TrianglesCountInHex, allocator);
 
@@ -56,7 +57,7 @@ namespace ZE.MechBattle.Navigation
 
         
         // actually this is not a very complicated job
-        public void Run(IntTriangularPos hexCenter, RefinedTriangleRaycastData[] refinedData)
+        public void Run(int3 hexCenter, RefinedTriangleRaycastData[] refinedData)
         {
             for (var i = 0; i < refinedData.Length; i++)
             {

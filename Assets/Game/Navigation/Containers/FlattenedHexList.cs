@@ -1,4 +1,5 @@
 using Unity.Collections;
+using Unity.Mathematics;
 
 namespace ZE.MechBattle.Navigation
 {
@@ -48,6 +49,6 @@ namespace ZE.MechBattle.Navigation
 
         public bool TryGetIndex(IntTriangularPos pos, out int index) => _coordsConverter.TryGetIndex(pos, out index);
 
-        public FlattenedHexList<T> ChangeHexCenter(IntTriangularPos newHexCenter) => new(_coordsConverter.ChangeHexCenter(newHexCenter), _array);
+        public FlattenedHexList<T> ChangeHexCenter(int3 newHexCenter) => new(_coordsConverter.ChangeHexCenter(newHexCenter), _array);
     }
 }
