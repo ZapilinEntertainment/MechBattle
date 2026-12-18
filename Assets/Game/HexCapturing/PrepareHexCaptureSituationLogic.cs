@@ -9,15 +9,16 @@ namespace ZE.MechBattle.HexCapturing
         {
             var situation = new HexCaptureSituation()
             {
-                MaxPowerfulPlayerId = -1,
-                SecondPowerfulPlayerId = -1,
+                MaxPowerfulPlayer = PlayerKey.Invalid,
+                SecondPowerfulPlayer = PlayerKey.Invalid,
                 MaxPowerfulPlayerPowers = default,
                 SecondPlayerPowers = default,
             };
 
             for (var i = 0; i < playersCount; i++)
             {
-                if (!powersData.TryGetValue(new(hexCoord, i), out var playerPowers))
+                var playerKey = new PlayerKey(i);
+                if (!powersData.TryGetValue(new(hexCoord, playerKey), out var playerPowers))
                     continue;
 
 
@@ -29,9 +30,9 @@ namespace ZE.MechBattle.HexCapturing
                 if (isNewMostPowerfulPlayer)
                 {
                     situation.SecondPlayerPowers = situation.MaxPowerfulPlayerPowers;
-                    situation.SecondPowerfulPlayerId = situation.MaxPowerfulPlayerId;
+                    situation.SecondPowerfulPlayer = situation.MaxPowerfulPlayer;
 
-                    situation.MaxPowerfulPlayerId = i;
+                    situation.MaxPowerfulPlayer = playerKey;
                     situation.MaxPowerfulPlayerPowers = playerPowers;
                 }
                 else
@@ -39,7 +40,7 @@ namespace ZE.MechBattle.HexCapturing
                     if (playerPowers.ActiveCapturePower > situation.SecondPlayerPowers.ActiveCapturePower 
                         || (situation.SecondPlayerPowers.ActiveCapturePower == 0f && playerPowers.ResistPower !=0))
                     {
-                        situation.SecondPowerfulPlayerId = i;
+                        situation.SecondPowerfulPlayer = playerKey;
                         situation.SecondPlayerPowers = playerPowers;
                     }
                 }

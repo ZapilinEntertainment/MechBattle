@@ -98,7 +98,7 @@ namespace ZE.MechBattle.Ecs {
         {
             var hexCoord = _hexCoords.Get(unit).Value;
             var playerKey = _affiliations.Get(unit).PlayerKey;
-            var dataKey = new HexDataKey(hexCoord, playerKey.Id);
+            var dataKey = new HexDataKey(hexCoord, playerKey);
 
             _powersData.TryGetValue(dataKey, out var capData);
             return (dataKey, capData);
@@ -126,22 +126,22 @@ namespace ZE.MechBattle.Ecs {
             {
                 var hexCoord = _hexComponents.Get(hexEntity).Coord;
                 var situation = PrepareHexCaptureSituationLogic.Execute(hexCoord, _playersCount, _powersData);
-                var maxPowerfulPlayerExists = situation.MaxPowerfulPlayerId != -1;
+                var maxPowerfulPlayerExists = situation.MaxPowerfulPlayer.IsValid;
 
                 ref var captureStateComponent = ref _hexCaptureState.Get(hexEntity);
-                var currentHexOwnerId = captureStateComponent.ControllingPlayerId;
-                var currentOwnerExists = currentHexOwnerId != -1;
+                var currentHexOwner = captureStateComponent.ControllingPlayerKey;
+                var currentOwnerExists = !captureStateComponent.IsNeutral;
 
                 var ownerChanged = false;
                 if (maxPowerfulPlayerExists)
                 {
-                    var maxPowerfulPlayerIsHexOwner = currentHexOwnerId == situation.MaxPowerfulPlayerId;
+                    var maxPowerfulPlayerIsHexOwner = currentHexOwner == situation.MaxPowerfulPlayer;
                     if (currentOwnerExists && !maxPowerfulPlayerIsHexOwner)
                     {
                         float captureSpeed;
                         float limit;
 
-                        if (_powersData.TryGetValue(new(hexCoord, currentHexOwnerId), out var ownerPowerData))
+                        if (_powersData.TryGetValue(new(hexCoord, currentHexOwner), out var ownerPowerData))
                         {
                             // capture from existing and presented player
 
@@ -160,13 +160,13 @@ namespace ZE.MechBattle.Ecs {
                     }
                     else
                     {
-                        var alreadyFullyControlHex = currentOwnerExists & maxPowerfulPlayerIsHexOwner & captureStateComponent.IsCaptured;
+                        var alreadyFullyControlHex = currentOwnerExists & maxPowerfulPlayerIsHexOwner & captureStateComponent.IsCompletelyCaptured;
                         // do not skip here - powers balance can change in calculations below
 
                         // capture neutral or abandoned hex
                         float captureSpeed;
                         float limit;
-                        if (situation.SecondPowerfulPlayerId != -1)
+                        if (situation.SecondPowerfulPlayer.IsValid)
                         {
                             captureSpeed = GetCaptureSpeed(situation.MaxPowerfulPlayerPowers, situation.SecondPlayerPowers, out limit) * CaptureConstants.FIGHT_CAPTURE_SPEED_CF;
                         }
@@ -176,7 +176,7 @@ namespace ZE.MechBattle.Ecs {
                             limit = 1f;
                         }
 
-                        var captured = DoCaptureProgress(ref captureStateComponent, situation.MaxPowerfulPlayerId, captureSpeed, limit, deltaTime);
+                        var captured = DoCaptureProgress(ref captureStateComponent, situation.MaxPowerfulPlayer, captureSpeed, limit, deltaTime);
                         ownerChanged = !alreadyFullyControlHex & captured;
                     }
                 }
@@ -206,24 +206,21 @@ namespace ZE.MechBattle.Ecs {
         private void MarkHexAsClear(ref HexCaptureStateComponent component)
         {
             component.CaptureProgress = 0f;
-            component.IsCaptured = false;
-            component.ControllingPlayerId = -1;
+            component.ControllingPlayerKey = PlayerKey.Invalid;
         }
 
-        private bool DoCaptureProgress(ref HexCaptureStateComponent component, int playerId, float step, float limit, float dt)
+        private bool DoCaptureProgress(ref HexCaptureStateComponent component, PlayerKey playerKey, float step, float limit, float dt)
         {
             step = math.clamp(step, 0f, CaptureConstants.MAX_CAPTURE_SPEED);
-            component.ControllingPlayerId = playerId;
+            component.ControllingPlayerKey = playerKey;
             component.CaptureProgress = MathExtensions.MoveTowards(component.CaptureProgress, limit, step * dt);            
-            component.IsCaptured = component.CaptureProgress == 1f;
-            return component.IsCaptured;
+            return component.IsCompletelyCaptured;
         }
 
         private bool DoDecap(ref HexCaptureStateComponent component, float step, float limit, float dt)
         {
             step = math.clamp(step, 0f, CaptureConstants.MAX_DECAP_SPEED);
-            component.CaptureProgress = MathExtensions.MoveTowards(component.CaptureProgress, limit, step * dt);
-            component.IsCaptured = false;            
+            component.CaptureProgress = MathExtensions.MoveTowards(component.CaptureProgress, limit, step * dt);           
             if (component.CaptureProgress == 0f)
             {
                 MarkHexAsClear(ref component);
