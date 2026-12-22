@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Scellecs.Morpeh;
 using Unity.IL2CPP.CompilerServices;
@@ -22,6 +21,7 @@ namespace ZE.MechBattle.Ecs {
         private Stash<HexCaptureStateComponent> _hexCaptureState;
         private Stash<HexComponent> _hexComponents;
         private Stash<HexOwnerChangedTag> _ownerChangedTag;
+        private Stash<HexCaptureConflictTag> _conflictTags;
 
         private int _playersCount = 1;
         private readonly IPlayersList _playersList;
@@ -48,7 +48,7 @@ namespace ZE.MechBattle.Ecs {
             _affiliations = World.GetStash<PlayerAffiliationComponent>();
             _capturePowerComponents = World.GetStash<CaptureBehaviourComponent>();
             _ownerChangedTag = World.GetStash<HexOwnerChangedTag>();
-
+            _conflictTags = World.GetStash<HexCaptureConflictTag>();
 
 
             _hexEntitiesFilter = World.Filter
@@ -133,6 +133,8 @@ namespace ZE.MechBattle.Ecs {
                 var currentOwnerExists = !captureStateComponent.IsNeutral;
 
                 var ownerChanged = false;
+                var conflict = false;
+
                 if (maxPowerfulPlayerExists)
                 {
                     var maxPowerfulPlayerIsHexOwner = currentHexOwner == situation.MaxPowerfulPlayer;
@@ -144,7 +146,7 @@ namespace ZE.MechBattle.Ecs {
                         if (_powersData.TryGetValue(new(hexCoord, currentHexOwner), out var ownerPowerData))
                         {
                             // capture from existing and presented player
-
+                            conflict = true;
                             captureSpeed = GetCaptureSpeed(situation.MaxPowerfulPlayerPowers, ownerPowerData, out var captureLimit) * CaptureConstants.FIGHT_CAPTURE_SPEED_CF;
                             limit = 1f - captureLimit;
                         }
@@ -177,7 +179,7 @@ namespace ZE.MechBattle.Ecs {
                         }
 
                         var captured = DoCaptureProgress(ref captureStateComponent, situation.MaxPowerfulPlayer, captureSpeed, limit, deltaTime);
-                        ownerChanged = !alreadyFullyControlHex & captured;
+                        ownerChanged = !alreadyFullyControlHex & captured | (!maxPowerfulPlayerIsHexOwner);
                     }
                 }
                 else
@@ -190,7 +192,14 @@ namespace ZE.MechBattle.Ecs {
                 }                
 
                 if (ownerChanged)
+                {
                     _ownerChangedTag.Set(hexEntity);
+                   // UnityEngine.Debug.Log("owner changed");
+                }
+                   
+
+                if (conflict)
+                    _conflictTags.Set(hexEntity);
             }
         }
 

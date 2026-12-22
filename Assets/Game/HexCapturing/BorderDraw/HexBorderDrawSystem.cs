@@ -23,22 +23,22 @@ namespace ZE.MechBattle.Ecs {
         private readonly Dictionary<int2, HexBorderData> _borderData = new(120);
         private readonly List<int2> _clearList = new(4);
         private readonly LineDrawerFactory _lineDrawerFactory;
-        private readonly CompositeDisposable _lineDrawers = new();
-        private readonly INavigationMap _navigationMap;
+        private readonly List<LineDrawer> _lineDrawers = new(4);
         private readonly Material[] _materials;
-        private readonly HexVerticesPreset _verticesPreset;
-        private readonly float _hexEdgeLength;        
+        private readonly float _hexEdgeLength;
+        private readonly FactionHandler _factionHandler;
         
 
         public HexBorderDrawSystem(
             SceneFlagsManager flags, 
             LineDrawerFactory lineDrawerFactory, 
             INavigationMap navigationMap,
-            MaterialsDepot materialsDepot) : base(flags)
+            MaterialsDepot materialsDepot,
+            FactionHandler factionHandler) : base(flags)
         {
             _lineDrawerFactory = lineDrawerFactory;
-            _navigationMap = navigationMap;
-            _verticesPreset = new(1f);
+            _factionHandler = factionHandler;
+
             _hexEdgeLength = navigationMap.HexEdgeLength;
 
             _materials = new Material[3];
@@ -78,7 +78,13 @@ namespace ZE.MechBattle.Ecs {
         protected override void InternalDispose()
         {
             base.InternalDispose();
-            _lineDrawers.Dispose();
+            foreach (var lineDrawer in _lineDrawers)
+            {
+                if (lineDrawer == null)
+                    continue;
+                lineDrawer.Dispose();
+            }
+            _lineDrawers.Clear();
         }
 
         private void UpdateBordersData()
@@ -133,7 +139,9 @@ namespace ZE.MechBattle.Ecs {
             foreach (var zoneData in zonesData)
             {
                 var lineDrawProtocol = HexBordersDrawDataPrepareLogic.GetBorderDrawProtocol(zoneData.Corners, _materials[(int)zoneData.DrawKey.BorderType], _hexEdgeLength);
-                _lineDrawerFactory.DrawLine(lineDrawProtocol).AddTo(_lineDrawers);
+                lineDrawProtocol.Color = _factionHandler.GetFactionColor(zoneData.DrawKey.PlayerKey);
+                var drawer = _lineDrawerFactory.DrawLine(lineDrawProtocol);
+                _lineDrawers.Add(drawer);
             }
         }
 

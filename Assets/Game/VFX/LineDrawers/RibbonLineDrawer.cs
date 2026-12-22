@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using TriInspector;
+using Unity.Collections;
 
 namespace ZE.MechBattle
 {
@@ -11,6 +12,7 @@ namespace ZE.MechBattle
         [SerializeField] private MeshFilter _meshFilter;
         [SerializeField] private Vector2 _textureScale = Vector2.one;
         [SerializeField] private Vector2 _textureOffset = Vector2.zero;
+        [SerializeField] private Color _color;
 
         [SerializeField] private LinePoint[] _points;
         Mesh _mesh;
@@ -31,6 +33,7 @@ namespace ZE.MechBattle
             _meshRenderer.sharedMaterial = protocol.Material;
             _textureScale = protocol.TextureScale;
             _textureOffset = protocol.TextureOffset;
+            _color = protocol.Color;
             _dirty = true;
         }
 
@@ -103,7 +106,18 @@ namespace ZE.MechBattle
             _mesh.SetVertices(_verts);
             _mesh.SetUVs(0, _uvs);
             _mesh.SetTriangles(_tris, 0);
+
+            var colors = new NativeArray<Color>(_verts.Count, Allocator.Temp);
+            for (var i = 0; i < colors.Length; i++)
+            {
+                colors[i] = _color;
+            }
+            _mesh.SetColors(colors);
+            colors.Dispose();
+
+
             _mesh.RecalculateBounds();
+
             // Нормали не нужны для Unlit; если нужен Lit — RecalculateNormals()
         }
 

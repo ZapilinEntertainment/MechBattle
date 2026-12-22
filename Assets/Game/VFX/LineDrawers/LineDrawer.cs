@@ -19,7 +19,8 @@ namespace ZE.MechBattle
 
         public void OnRelease()
         {
-            _lineRenderer.SetVisibility(false);
+            if (_lineRenderer != null)
+                _lineRenderer.SetVisibility(false);
         }
 
         public void AssignReleaser(IPoolElementReleaser<LineDrawer> releaser) => _releaser = releaser;

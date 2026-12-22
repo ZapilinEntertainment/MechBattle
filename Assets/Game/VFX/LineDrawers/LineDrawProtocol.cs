@@ -8,5 +8,6 @@ namespace ZE.MechBattle
         public Material Material;
         public Vector2 TextureScale;
         public Vector2 TextureOffset;
+        public Color Color;
     }
 }

@@ -10,7 +10,7 @@ namespace ZE.MechBattle
         {
         }
 
-        public IDisposable DrawLine(LineDrawProtocol protocol)
+        public LineDrawer DrawLine(LineDrawProtocol protocol)
         {
             var drawer = Get();
             drawer.Setup(protocol);
