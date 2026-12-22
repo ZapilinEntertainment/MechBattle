@@ -26,7 +26,7 @@ namespace ZE.MechBattle
                 return false;
 
             var captureState = _captureStates.Get(hexEntity);
-            return captureState.IsCaptured && captureState.ControllingPlayerId == playerKey.Id;
+            return captureState.IsCompletelyCaptured && captureState.ControllingPlayerKey == playerKey;
         }
 
 
@@ -35,8 +35,8 @@ namespace ZE.MechBattle
             if (!_navigationMap.TryGetHexEntity(hexCoord, out var hexEntity))
                 return false;
 
-            var hexOwner = _captureStates.Get(hexEntity).ControllingPlayerId;
-            return _affinityHandler.ArePlayersHostile(new(hexOwner), playerKey);
+            var hexOwner = _captureStates.Get(hexEntity).ControllingPlayerKey;
+            return _affinityHandler.ArePlayersHostile(hexOwner, playerKey);
         }
     }
 }

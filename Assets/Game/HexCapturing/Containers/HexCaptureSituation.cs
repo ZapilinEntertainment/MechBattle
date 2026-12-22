@@ -2,10 +2,10 @@ namespace ZE.MechBattle.HexCapturing
 {
     public struct HexCaptureSituation
     {
-        public int MaxPowerfulPlayerId;
+        public PlayerKey MaxPowerfulPlayer;
         public PlayerCapturePowers MaxPowerfulPlayerPowers;
 
-        public int SecondPowerfulPlayerId;
+        public PlayerKey SecondPowerfulPlayer;
         public PlayerCapturePowers SecondPlayerPowers;
     }
 }

@@ -12,11 +12,13 @@ namespace ZE.MechBattle.Navigation
     {
         [ShowInInspector] private string SerializedOutput => ToString();
 
-        public int2 HexCoord => _value.xy;
-        public HexEdge Edge => (HexEdge)_value.z;
-        public int EdgeIndex => _value.z;
+        public readonly int2 HexCoord => _value.xy;
+        public readonly HexEdge Edge => (HexEdge)_value.z;
+        public readonly int EdgeIndex => _value.z;
         
-        public float2 EdgeCenterHexCoord => _value.xy + Edge.ToEdgePosOffsetVector();
+        public readonly float2 EdgeCenterHexCoord => _value.xy + Edge.ToEdgePosOffsetVector();
+        public readonly HexCornerPoint Start => new(HexCoord, Edge.GetStartCorner());
+        public readonly HexCornerPoint End => new(HexCoord, Edge.GetEndCorner());
 
         private readonly int3 _value;
 

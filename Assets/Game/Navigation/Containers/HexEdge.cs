@@ -1,9 +1,7 @@
-using UnityEngine;
-using Unity.Burst;
-using Unity.Mathematics;
-using Unity.Collections;
 using System.Runtime.CompilerServices;
-using System.Collections.Generic;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Mathematics;
 
 namespace ZE.MechBattle.Navigation
 {
@@ -13,6 +11,12 @@ namespace ZE.MechBattle.Navigation
     {
         private const int NEXT_EDGE_MASK = 0b_000_101_100_011_010_001;
         private const int PREV_EDGE_MASK = 0b_100_011_010_001_000_101;
+
+        [BurstCompile]
+        public static HexCorner GetStartCorner(this HexEdge edge) => (HexCorner)edge;
+
+        [BurstCompile]
+        public static HexCorner GetEndCorner(this HexEdge edge) => (HexCorner)(edge.Next());
 
         [BurstCompile]
         public static PeakNeighbour ToAlongsidePeakDirection(this HexEdge edge) => edge switch

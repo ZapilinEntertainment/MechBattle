@@ -70,6 +70,7 @@ namespace ZE.MechBattle.Ecs {
 
         protected override void UnpausedUpdate(float deltaTime)
         {
+            //UnityEngine.Debug.Log($"strategies: {_strategiesFilter.IsNotEmpty()}, free units: {_freeUnitsFilter.IsNotEmpty()}");
             if (_strategiesFilter.IsEmpty() || _freeUnitsFilter.IsEmpty())
                 return;
 
@@ -139,13 +140,12 @@ namespace ZE.MechBattle.Ecs {
         public void ApplyUnitsAssignment(IFreeUnitsAssignmentApplier applier)
         {
             // not sharing / copying native containers between systems. Apply system just call this method
-
             if (_calculatingAssignmentCount == 0)
                 return;
 
             for (var i = 0; i < _calculatingAssignmentCount; i++)
             {
-                var unitAssignment = _unitAssignments[i];
+                var unitAssignment = _unitAssignments[i];               
                 switch (unitAssignment.AssignmentStatus)
                 {
                     case UnitAssignmentStatus.AddToExistingSquad:

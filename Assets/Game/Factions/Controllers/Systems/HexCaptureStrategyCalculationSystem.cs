@@ -79,6 +79,7 @@ namespace ZE.MechBattle.FactionControls {
 
         protected override void UnpausedUpdate(float deltaTime)
         {
+           // UnityEngine.Debug.Log($"strategies: {_strategiesFilter.IsNotEmpty()}, squads: {_squadsFilter.IsNotEmpty()}");
             if (_strategiesFilter.IsEmpty() || _squadsFilter.IsEmpty())
                 return;
 

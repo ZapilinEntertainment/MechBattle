@@ -20,6 +20,20 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0596568123140444c95bd31d031d5d0e
+    m_Address: border_captured_material
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Material
+    - SessionPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 05b7c027e28ef7b47b483f89bd95d056
+    m_Address: border_expanding_material
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Material
+    - SessionPreload
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0ea8fe32e70e6104bbfc7a53c5f403e3
     m_Address: ui_mech_reactor_window
     m_ReadOnly: 0
@@ -127,6 +141,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be0aa9ad7bab3094eb1027f609d23ffd
+    m_Address: line_drawer
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c4c98fcc5cbdabc40b2d8a472cef0a57
     m_Address: ui_partitions_window
     m_ReadOnly: 0
@@ -155,6 +174,13 @@ MonoBehaviour:
     m_Address: ui_aim_window
     m_ReadOnly: 0
     m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ff0245142fd92244e8d5345a515d5af1
+    m_Address: border_conflict_material
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Material
+    - SessionPreload
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 499481521f473f94e838af1f7f637be5, type: 2}

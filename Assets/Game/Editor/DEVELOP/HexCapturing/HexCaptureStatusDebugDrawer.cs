@@ -14,7 +14,7 @@ namespace ZE.MechBattle.Develop
         public struct CaptureData
         {
             public int2 HexCoord;
-            public int Player;
+            public PlayerKey PlayerKey;
             public float CaptureProgress;
 
         }
@@ -78,12 +78,12 @@ namespace ZE.MechBattle.Develop
                 var worldPos = HexMath.HexToWorld(hexCoord, _navigationMap.HexEdgeLength);
                 var captureState = _captureStates.Get(hexEntity);
 
-                _captureData.Add(new() { HexCoord = hexCoord, Player = captureState.ControllingPlayerId, CaptureProgress = captureState.CaptureProgress});
+                _captureData.Add(new() { HexCoord = hexCoord, PlayerKey = captureState.ControllingPlayerKey, CaptureProgress = captureState.CaptureProgress});
 
-                if (captureState.ControllingPlayerId == -1)
+                if (captureState.IsNeutral)
                     continue;
 
-                var playerColor = _factionsHandler.GetFactionColor(new PlayerKey(captureState.ControllingPlayerId));
+                var playerColor = _factionsHandler.GetFactionColor(captureState.ControllingPlayerKey);
                 playerColor.a = captureState.CaptureProgress * _maxCaptureValueAlpha;
                 _drawData.Add(new(new Vector3(worldPos.x, 0.01f, worldPos.y), playerColor));
             }

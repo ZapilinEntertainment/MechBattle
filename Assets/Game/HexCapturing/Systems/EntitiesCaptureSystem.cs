@@ -16,7 +16,7 @@ namespace ZE.MechBattle.Ecs {
         private Stash<HexCoordComponent> _hexCoords;
         private Stash<HexCaptureStateComponent> _hexCaptureState;
         private readonly AffinityHandler _affinityHandler;
-        private readonly Dictionary<int2, int> _updatedHexList = new(8);
+        private readonly Dictionary<int2, PlayerKey> _updatedHexList = new(8);
 
         public EntitiesCaptureSystem(SceneFlagsManager flags, AffinityHandler affinityHandler) : base(flags)
         {
@@ -47,10 +47,10 @@ namespace ZE.MechBattle.Ecs {
 
             foreach (var hexEntity in _recaptureHexFilter)
             {
-                var playerId = _hexCaptureState.Get(hexEntity).ControllingPlayerId;
+                var playerKey = _hexCaptureState.Get(hexEntity).ControllingPlayerKey;
                 var hexCoord = _hexComponents.Get(hexEntity).Coord;
 
-                _updatedHexList.Add(hexCoord, playerId);
+                _updatedHexList.Add(hexCoord, playerKey);
 
 
                 //if (playerId == -1)
@@ -63,9 +63,9 @@ namespace ZE.MechBattle.Ecs {
             foreach (var capturableEntity in _capturableEntities)
             {
                 var coord = _hexCoords.Get(capturableEntity).Value;
-                if (_updatedHexList.TryGetValue(coord, out var playerId))
+                if (_updatedHexList.TryGetValue(coord, out var playerKey))
                 {
-                    _affinityHandler.SetEntityPlayerAffinity(capturableEntity, new(playerId));
+                    _affinityHandler.SetEntityPlayerAffinity(capturableEntity, playerKey);
                 }
                     
             }
