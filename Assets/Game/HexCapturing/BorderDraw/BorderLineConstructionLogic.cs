@@ -20,7 +20,7 @@ namespace ZE.MechBattle.HexCapturing
     public readonly struct CapturedZoneBordersData
     {
         public readonly HexBorderDrawKey DrawKey;
-        public IReadOnlyList<HexCornerPoint> Points => _points;
+        public IReadOnlyList<HexCornerPoint> Corners => _points;
         private readonly List<HexCornerPoint> _points;
 
         public CapturedZoneBordersData(HexBorderDrawKey drawKey, List<HexCornerPoint> cornerPoints)
@@ -81,11 +81,8 @@ namespace ZE.MechBattle.HexCapturing
             HashSet<HexEdgeKey> handledCorners)
         {
             HexEdgeKey currentEdgeKey = startEdgeKey;
-            var list = new List<HexCornerPoint>(32)
-            {
-                currentEdgeKey.Start,
-                currentEdgeKey.End
-            };
+            var list = new List<HexCornerPoint>(32) { startEdgeKey.Start}; 
+            // start edge will be added at the end
 
             do
             {
@@ -93,27 +90,29 @@ namespace ZE.MechBattle.HexCapturing
                 // because of importance of which hex side they are into
                 // (there can be borders on both side of the edge, sow we will draw them with offset)
 
-                var nextEdgeKey = new HexEdgeKey(startEdgeKey.HexCoord + startEdgeKey.Edge.Next().ToHexOffsetVector(), startEdgeKey.Edge.Previous());
-                if (outerEdges.TryGetValue(nextEdgeKey, out var neighbourDrawKey) && neighbourDrawKey == startDrawKey)
+                bool TryAddEdge(HexEdgeKey key)
                 {
-                    list.Add(nextEdgeKey.Start);
-                    list.Add(nextEdgeKey.End);
+                    if (outerEdges.TryGetValue(key, out var neighbourDrawKey) && neighbourDrawKey == startDrawKey)
+                    {
+                        if (list.Count != 0 && list[list.Count-1] != key.Start) 
+                            list.Add(key.Start);
+                        list.Add(key.End);
 
-                    currentEdgeKey = nextEdgeKey;
-                    handledCorners.Add(nextEdgeKey);
-                    continue;
+                        currentEdgeKey = key;
+                        handledCorners.Add(key);
+                        return true;
+                    }
+
+                    return false;
                 }
 
-                nextEdgeKey = new HexEdgeKey(startEdgeKey.HexCoord, startEdgeKey.Edge.Next());
-                if (outerEdges.TryGetValue(nextEdgeKey, out var sameHexDrawKey) && sameHexDrawKey == startDrawKey)
-                {
-                    list.Add(nextEdgeKey.Start);
-                    list.Add( nextEdgeKey.End);
-
-                    currentEdgeKey = nextEdgeKey;
-                    handledCorners.Add(nextEdgeKey);
+                var nextEdgeNeighbourHexKey = new HexEdgeKey(currentEdgeKey.HexCoord + currentEdgeKey.Edge.Next().ToHexOffsetVector(), currentEdgeKey.Edge.Previous());
+                if (TryAddEdge(nextEdgeNeighbourHexKey))
                     continue;
-                }
+
+                var sameHexNextEdgeKey = new HexEdgeKey(currentEdgeKey.HexCoord, currentEdgeKey.Edge.Next());
+                if (TryAddEdge(sameHexNextEdgeKey))
+                    continue;
 
 #if UNITY_EDITOR
                 UnityEngine.Debug.LogError("cannot complete the border line");

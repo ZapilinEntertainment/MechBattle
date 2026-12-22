@@ -11,9 +11,9 @@ namespace ZE.MechBattle
             _releaser = releaser;
         }
 
-        public void OnGet() { }
+        public virtual void OnGet() { }
 
-        public void OnRelease() { }
+        public virtual void OnRelease() { }
 
         protected override void OnDisposed()
         {

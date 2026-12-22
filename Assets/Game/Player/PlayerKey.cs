@@ -1,17 +1,18 @@
 using System;
+
 namespace ZE.MechBattle
 {
     [Serializable]
-    public readonly struct PlayerKey : IComparable<PlayerKey>, IEquatable<PlayerKey>
+    public struct PlayerKey : IComparable<PlayerKey>, IEquatable<PlayerKey>
     {
-        public readonly int Id;
+        public int Id;
 
         public PlayerKey(int id)
         {
             Id = id;
         }
 
-        public bool IsValid => Id != INVALID_ID;
+        public readonly bool IsValid => Id != INVALID_ID;
 
         public readonly int CompareTo(PlayerKey other) => Id.CompareTo(other.Id);
 
@@ -19,7 +20,7 @@ namespace ZE.MechBattle
         public readonly override bool Equals(object other) => (other is PlayerKey playerKey) && Equals(playerKey);
         public static bool operator ==(PlayerKey A, PlayerKey B) => A.Equals(B);
         public static bool operator !=(PlayerKey A, PlayerKey B) => !A.Equals(B);
-        public override int GetHashCode() => Id.GetHashCode();
+        public override readonly int GetHashCode() => Id.GetHashCode();
 
         public static readonly PlayerKey Invalid = new(INVALID_ID);
 

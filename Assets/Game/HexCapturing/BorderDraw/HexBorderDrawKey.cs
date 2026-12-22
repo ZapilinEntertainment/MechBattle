@@ -5,7 +5,7 @@ namespace ZE.MechBattle.HexCapturing
 {
     public enum HexBorderDrawMode : byte
     {
-        Capturing = 0,
+        Expanding = 0,
         Captured = 1,
         Conflict = 2
     }

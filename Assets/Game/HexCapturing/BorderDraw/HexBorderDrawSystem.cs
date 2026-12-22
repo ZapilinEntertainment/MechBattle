@@ -1,8 +1,11 @@
+using R3;
 using Scellecs.Morpeh;
 using System.Collections.Generic;
 using Unity.IL2CPP.CompilerServices;
 using Unity.Mathematics;
+using UnityEngine;
 using ZE.MechBattle.HexCapturing;
+using ZE.MechBattle.Navigation;
 
 namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.NullChecks, false)]
@@ -10,24 +13,51 @@ namespace ZE.MechBattle.Ecs {
     [Il2CppSetOption(Option.DivideByZeroChecks, false)]
     public sealed class HexBorderDrawSystem : PausableSystem 
     {
+        private Filter _updatedHexFilter;
         private Filter _hexFilter;
         private Stash<HexComponent> _hexComponents;
         private Stash<HexCaptureStateComponent> _captureStates;
         private Stash<HexCaptureConflictTag> _conflictTags;
-        private bool _updateRequired = false;
         private int _currentIteration = 1;
 
         private readonly Dictionary<int2, HexBorderData> _borderData = new(120);
         private readonly List<int2> _clearList = new(4);
+        private readonly LineDrawerFactory _lineDrawerFactory;
+        private readonly CompositeDisposable _lineDrawers = new();
+        private readonly INavigationMap _navigationMap;
+        private readonly Material[] _materials;
+        private readonly HexVerticesPreset _verticesPreset;
+        private readonly float _hexEdgeLength;        
+        
 
-        public HexBorderDrawSystem(SceneFlagsManager flags) : base(flags)
+        public HexBorderDrawSystem(
+            SceneFlagsManager flags, 
+            LineDrawerFactory lineDrawerFactory, 
+            INavigationMap navigationMap,
+            MaterialsDepot materialsDepot) : base(flags)
         {
+            _lineDrawerFactory = lineDrawerFactory;
+            _navigationMap = navigationMap;
+            _verticesPreset = new(1f);
+            _hexEdgeLength = navigationMap.HexEdgeLength;
+
+            _materials = new Material[3];
+            if (materialsDepot.TryGetElement(MaterialKeys.BORDER_CAPTURED_MATERIAL, out var capturedMaterial))
+                _materials[(int)HexBorderDrawMode.Captured] = capturedMaterial;
+            if (materialsDepot.TryGetElement(MaterialKeys.BORDER_EXPANDING_MATERIAL, out var expandingMaterial))
+                _materials[(int)HexBorderDrawMode.Expanding] = expandingMaterial;
+            if (materialsDepot.TryGetElement(MaterialKeys.BORDER_CONFLICT_MATERIAL, out var conflictMaterial))
+                _materials[(int)HexBorderDrawMode.Conflict] = conflictMaterial;
         }
 
         public override void OnAwake()
         {
             _hexFilter = World.Filter
                 .With<HexCaptureStateComponent>()
+                .Build();
+
+            _updatedHexFilter = World.Filter
+                .With<HexOwnerChangedTag>()
                 .Build();
 
             _hexComponents = World.GetStash<HexComponent>();
@@ -37,12 +67,18 @@ namespace ZE.MechBattle.Ecs {
 
         protected override void UnpausedUpdate(float deltaTime)
         {
-            if (!_updateRequired)
+            if (_updatedHexFilter.IsEmpty())
                 return;
 
             UpdateBordersData();
             var zonesData = BorderLineConstructionLogic.Execute(_borderData);
-            _updateRequired = false;
+            RedrawZones(zonesData);
+        }
+
+        protected override void InternalDispose()
+        {
+            base.InternalDispose();
+            _lineDrawers.Dispose();
         }
 
         private void UpdateBordersData()
@@ -58,17 +94,19 @@ namespace ZE.MechBattle.Ecs {
                 HexBorderDrawMode mode;
 
                 if (_conflictTags.Has(entity))
-                    mode = HexBorderDrawMode.Conflict;
-                else if (captureState.IsCompletelyCaptured)
-                    mode = HexBorderDrawMode.Captured;
-                else
-                    mode = HexBorderDrawMode.Capturing;
-
-                if (_borderData.TryGetValue(hexCoord, out var borderData))
                 {
-                    var key = new HexBorderDrawKey(captureState.ControllingPlayerKey, mode);
-                    _borderData[hexCoord] = new(key, _currentIteration);
+                    mode = HexBorderDrawMode.Conflict;
+                }                    
+                else
+                {
+                    if (captureState.IsCompletelyCaptured)
+                        mode = HexBorderDrawMode.Captured;
+                    else
+                        mode = HexBorderDrawMode.Expanding;
                 }
+
+                var key = new HexBorderDrawKey(captureState.ControllingPlayerKey, mode);
+                _borderData[hexCoord] = new(key, _currentIteration);
             }
 
             ClearOutdatedBordersData();
@@ -91,7 +129,14 @@ namespace ZE.MechBattle.Ecs {
 
         private void RedrawZones(IReadOnlyList<CapturedZoneBordersData> zonesData)
         {
-
+            _lineDrawers.Clear();
+            foreach (var zoneData in zonesData)
+            {
+                var lineDrawProtocol = HexBordersDrawDataPrepareLogic.GetBorderDrawProtocol(zoneData.Corners, _materials[(int)zoneData.DrawKey.BorderType], _hexEdgeLength);
+                _lineDrawerFactory.DrawLine(lineDrawProtocol).AddTo(_lineDrawers);
+            }
         }
+
+        
     }
 }

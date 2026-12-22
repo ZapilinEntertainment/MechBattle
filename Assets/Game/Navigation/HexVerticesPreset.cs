@@ -13,13 +13,15 @@ namespace ZE.MechBattle.Navigation
         public readonly float2 Left;
         public readonly float2 TopLeft;
 
-        public float2 this[int index] => index switch
+        public float2 this[int index] => this[(HexCorner)index];
+
+        public float2 this[HexCorner corner] => corner switch
         {
-            5 => Left,
-            4 => BottomLeft,
-            3 => BottomRight,
-            2 => Right,
-            1 => TopRight,
+            HexCorner.Left => Left,
+            HexCorner.BottomLeft => BottomLeft,
+            HexCorner.BottomRight => BottomRight,
+            HexCorner.Right => Right,
+            HexCorner.TopRight => TopRight,
             _ => TopLeft
         };
 
